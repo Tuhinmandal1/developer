@@ -225,249 +225,271 @@
   ];
   const vars = s => `--bg:${s.bg};--ink:${s.ink};--pill:${s.pill};--on:${s.on};--onfg:${s.onfg};--cord:${s.cord}`;
 
+  /* ---------- mobile drawer & global theme buttons ---------- */
+  const drawer = $("#mobile-drawer");
+  const setDrawer = open => {
+    if (!drawer) return;
+    drawer.classList.toggle("is-open", open);
+    drawer.setAttribute("aria-hidden", String(!open));
+    document.body.style.overflow = open ? "hidden" : "";
+  };
+  document.addEventListener("click", e => {
+    if (e.target.closest("[data-menu-open]")) { setDrawer(true); return; }
+    if (e.target.closest("#md-close") || e.target.closest(".md-links a")) { setDrawer(false); return; }
+    if (e.target.closest("#theme-toggle-hero, #theme-toggle-sticky, #theme-toggle-sub")) toggleTheme();
+  });
+  document.addEventListener("keydown", e => { if (e.key === "Escape") setDrawer(false); });
+
   /* ---------- hero ---------- */
   const hero = $("#hero");
-  const pills = i => S.map((s, j) => `<button type="button" data-go="${j}" aria-pressed="${i === j}"><i style="background:${s.bg}"></i>${s.name}</button>`).join("");
-  const themeBtnHtml = `<button type="button" class="theme-btn" id="theme-toggle-hero" aria-label="Toggle color theme" title="Switch light / dark theme"><svg class="ic-sun" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41m11.32-11.32 1.41-1.41"/></svg><svg class="ic-moon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg></button>`;
-
-  hero.innerHTML = S.map((s, i) => `
-    <div class="scene${i === 0 ? " is-cur" : ""}" data-i="${i}" style="${vars(s)}">
-      <div class="rope"><div class="cord"><div class="bob">${s.bob}</div></div></div>
-      <header class="top">
-        <a class="brand ripple-target" href="https://tuhinmandal.vercel.app/" target="_blank" rel="noopener noreferrer" aria-label="Tuhin Mandal — Web, App & AI Solutions. Click to open full portfolio website.">
-          <span class="brand-sheen" aria-hidden="true"></span>
-          <span class="brand-avatar" aria-hidden="true">TM</span>
-          <span class="brand-copy">
-            <span class="brand-row">
-              <b>Tuhin Mandal</b>
-              <span class="brand-pill"><i class="brand-dot"></i><em>Portfolio</em><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7M7 7h10v10"/></svg></span>
-            </span>
-            <span class="brand-sub">
-              <span class="bs-def">Web, App &amp; AI Solutions</span>
-              <span class="bs-hov">Open full portfolio &amp; live work &rarr;</span>
-            </span>
-          </span>
-        </a>
-        <nav class="links" aria-label="Main">
-          <a href="#about">About</a>
-          <a href="#services">Services</a>
-          <a href="#pricing">Pricing</a>
-          <a href="#process">Process</a>
-          ${themeBtnHtml}
-          <a class="start ripple-target" href="#contact">Start a project</a>
-        </nav>
-      </header>
-      <nav class="pills" aria-label="Services"><div class="pillrow">${pills(i)}</div></nav>
-      <p class="hl ${s.cls}">${s.hl}</p>
-      <div class="foot">
-        <p class="sub">${s.sub}</p>
-        <div class="hero-acts">
-          <a class="cta-ghost ripple-target" href="#pricing">View pricing</a>
-          <a class="cta ripple-target" href="#contact" data-service="${s.selectVal}">${s.cta}</a>
-        </div>
-      </div>
-    </div>`).join("") + `<div class="veil"></div>`;
-
-  const veil = $(".veil", hero);
-  const scenes = $$(".scene", hero);
-  const cords = scenes.map(s => $(".cord", s));
-  const hls = scenes.map(s => $(".hl", s));
-  const sync = () => scenes.forEach((s, i) => { s.inert = !(s.classList.contains("is-cur") && i === cur); s.setAttribute("aria-hidden", s.inert); });
-
-  hero.addEventListener("click", e => {
-    if (e.target.closest("#theme-toggle-hero")) toggleTheme();
-  });
-  $("#theme-toggle-sticky")?.addEventListener("click", toggleTheme);
-
-  /* ---------- hero pendulum ---------- */
   const TAU = Math.tan(12 * Math.PI / 180);
-  const W0SQ = 4.2, DAMP = .35, DRIVE = .038;
-  let W, H, Px, Py, L, alpha, M;
-  let th = 0, om = 0, T = 0;
-  let cur = 0, tgt = null, front = null, pending = null;
-  let phase = "idle", tPull = 0, th0 = 0, pEff = 0, pf = 0, lastChange = performance.now();
-  let hover = false, visible = true;
-  let heroMx = 0, heroMy = 0;
+  let H = 0;
+  let measure = () => {}, step = () => {}, sync = () => {};
+  let cur = 0, phase = "idle", hover = false, lastChange = performance.now(), goTo = () => {};
 
-  function measure() {
-    W = hero.offsetWidth; H = hero.offsetHeight; Px = W / 2; Py = -1.3 * H; L = (1.3 + (W < 640 ? .56 : .7)) * H;
-    alpha = Math.asin(Math.min(.6, Math.max(.06, .6 * W / L)));
-    M = H / 2 * TAU + 30;
-    cords.forEach(c => { c.style.left = Px + "px"; c.style.top = Py + "px"; c.style.height = L + "px"; });
-    draw();
-  }
-  const draw = () => cords.forEach(c => c.style.transform = `rotate(${-th + heroMx * 0.015}rad)`);
-  function clip(p) {
-    const e = -M + (W + 2 * M) * p, d = H / 2 * TAU;
-    front.style.clipPath = `polygon(0 0,${e + d}px 0,${e - d}px ${H}px,0 ${H}px)`;
-  }
-  function goTo(j) {
-    if (j === cur && phase === "idle") return;
-    if (phase !== "idle") { pending = j; return; }
-    lastChange = performance.now();
-    if (reduce) { scenes[cur].classList.remove("is-cur"); cur = j; scenes[cur].classList.add("is-cur"); sync(); return; }
-    tgt = j; front = scenes[j];
-    front.style.clipPath = "polygon(0 0,0 0,0 0)";
-    front.classList.add("is-front");
-    phase = "pull"; tPull = performance.now(); th0 = th; pEff = 0; pf = 0;
-  }
-  function finish() {
-    scenes[cur].classList.remove("is-cur");
-    front.classList.remove("is-front"); front.classList.add("is-cur"); front.style.clipPath = "";
-    cur = tgt; tgt = front = null; phase = "idle"; lastChange = performance.now(); sync();
-    if (pending !== null && pending !== cur) { const j = pending; pending = null; goTo(j); } else pending = null;
-  }
-  function step(dt, now) {
-    if (phase === "pull") {
-      const k = Math.min(1, (now - tPull) / 600), e = k < .5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2;
-      th = th0 + (-alpha - th0) * e; om = 0;
-      if (k >= 1) phase = "swing";
-    } else {
-      const n = Math.ceil(dt / .008), h = dt / n;
-      for (let i = 0; i < n; i++) { om += (-W0SQ * Math.sin(th) - DAMP * om + DRIVE * Math.cos(Math.sqrt(W0SQ) * T)) * h; th += om * h; T += h; }
-      if (phase === "swing") {
-        const p = clamp((th + alpha) / (1.72 * alpha));
-        pEff = Math.max(pEff, p);
-        if (om < 0) { pf += dt / .3; pEff = Math.max(pEff, pEff + (1 - pEff) * Math.min(1, pf)); }
-        clip(Math.min(1, pEff));
-        if (pEff >= 1) finish();
+  if (hero) {
+    const pills = i => S.map((s, j) => `<button type="button" data-go="${j}" aria-pressed="${i === j}"><i style="background:${s.bg}"></i>${s.name}</button>`).join("");
+    const themeBtnHtml = `<button type="button" class="theme-btn" id="theme-toggle-hero" aria-label="Toggle color theme" title="Switch light / dark theme"><svg class="ic-sun" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41m11.32-11.32 1.41-1.41"/></svg><svg class="ic-moon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg></button>`;
+    const menuBtnHtml = `<button type="button" class="menu-btn" data-menu-open aria-label="Open navigation menu" title="Menu"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>`;
+
+    hero.innerHTML = S.map((s, i) => `
+      <div class="scene${i === 0 ? " is-cur" : ""}" data-i="${i}" style="${vars(s)}">
+        <div class="rope"><div class="cord"><div class="bob">${s.bob}</div></div></div>
+        <header class="top">
+          <a class="brand ripple-target" href="https://tuhinmandal.vercel.app/" target="_blank" rel="noopener noreferrer" aria-label="Tuhin Mandal — Web, App & AI Solutions. Click to open full portfolio website.">
+            <span class="brand-sheen" aria-hidden="true"></span>
+            <span class="brand-avatar" aria-hidden="true">TM</span>
+            <span class="brand-copy">
+              <span class="brand-row">
+                <b>Tuhin Mandal</b>
+                <span class="brand-pill"><i class="brand-dot"></i><em>Portfolio</em><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7M7 7h10v10"/></svg></span>
+              </span>
+              <span class="brand-sub">
+                <span class="bs-def">Web, App &amp; AI Solutions</span>
+                <span class="bs-hov">Open full portfolio &amp; live work &rarr;</span>
+              </span>
+            </span>
+          </a>
+          <nav class="links" aria-label="Main">
+            <a href="projects.html">Projects</a>
+            <a href="skills.html">Skills &amp; Tools</a>
+            <a href="how-i-work.html">How I Work</a>
+            <a href="#pricing">Pricing</a>
+            ${themeBtnHtml}
+            ${menuBtnHtml}
+            <a class="start ripple-target" href="#contact">Start a project</a>
+          </nav>
+        </header>
+        <nav class="pills" aria-label="Services"><div class="pillrow">${pills(i)}</div></nav>
+        <p class="hl ${s.cls}">${s.hl}</p>
+        <div class="foot">
+          <p class="sub">${s.sub}</p>
+          <div class="hero-acts">
+            <a class="cta-ghost ripple-target" href="#pricing">View pricing</a>
+            <a class="cta ripple-target" href="#contact" data-service="${s.selectVal}">${s.cta}</a>
+          </div>
+        </div>
+      </div>`).join("") + `<div class="veil"></div>`;
+
+    const veil = $(".veil", hero);
+    const scenes = $$(".scene", hero);
+    const cords = scenes.map(s => $(".cord", s));
+    const hls = scenes.map(s => $(".hl", s));
+    sync = () => scenes.forEach((s, i) => { s.inert = !(s.classList.contains("is-cur") && i === cur); s.setAttribute("aria-hidden", s.inert); });
+
+    const W0SQ = 4.2, DAMP = .35, DRIVE = .038;
+    let W, Px, Py, L, alpha, M;
+    let th = 0, om = 0, T = 0;
+    let tgt = null, front = null, pending = null;
+    let tPull = 0, th0 = 0, pEff = 0, pf = 0;
+    let heroMx = 0, heroMy = 0;
+
+    measure = () => {
+      W = hero.offsetWidth; H = hero.offsetHeight; Px = W / 2; Py = -1.3 * H; L = (1.3 + (W < 640 ? .56 : .7)) * H;
+      alpha = Math.asin(Math.min(.6, Math.max(.06, .6 * W / L)));
+      M = H / 2 * TAU + 30;
+      cords.forEach(c => { c.style.left = Px + "px"; c.style.top = Py + "px"; c.style.height = L + "px"; });
+      draw();
+    };
+    const draw = () => cords.forEach(c => c.style.transform = `rotate(${-th + heroMx * 0.015}rad)`);
+    const clip = p => {
+      const e = -M + (W + 2 * M) * p, d = H / 2 * TAU;
+      front.style.clipPath = `polygon(0 0,${e + d}px 0,${e - d}px ${H}px,0 ${H}px)`;
+    };
+    goTo = j => {
+      if (j === cur && phase === "idle") return;
+      if (phase !== "idle") { pending = j; return; }
+      lastChange = performance.now();
+      if (reduce) { scenes[cur].classList.remove("is-cur"); cur = j; scenes[cur].classList.add("is-cur"); sync(); return; }
+      tgt = j; front = scenes[j];
+      front.style.clipPath = "polygon(0 0,0 0,0 0)";
+      front.classList.add("is-front");
+      phase = "pull"; tPull = performance.now(); th0 = th; pEff = 0; pf = 0;
+    };
+    const finish = () => {
+      scenes[cur].classList.remove("is-cur");
+      front.classList.remove("is-front"); front.classList.add("is-cur"); front.style.clipPath = "";
+      cur = tgt; tgt = front = null; phase = "idle"; lastChange = performance.now(); sync();
+      if (pending !== null && pending !== cur) { const j = pending; pending = null; goTo(j); } else pending = null;
+    };
+    step = (dt, now) => {
+      if (phase === "pull") {
+        const k = Math.min(1, (now - tPull) / 600), e = k < .5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2;
+        th = th0 + (-alpha - th0) * e; om = 0;
+        if (k >= 1) phase = "swing";
+      } else {
+        const n = Math.ceil(dt / .008), h = dt / n;
+        for (let i = 0; i < n; i++) { om += (-W0SQ * Math.sin(th) - DAMP * om + DRIVE * Math.cos(Math.sqrt(W0SQ) * T)) * h; th += om * h; T += h; }
+        if (phase === "swing") {
+          const p = clamp((th + alpha) / (1.72 * alpha));
+          pEff = Math.max(pEff, p);
+          if (om < 0) { pf += dt / .3; pEff = Math.max(pEff, pEff + (1 - pEff) * Math.min(1, pf)); }
+          clip(Math.min(1, pEff));
+          if (pEff >= 1) finish();
+        }
       }
-    }
-    draw();
+      draw();
+      hero._veil = veil;
+    };
+    hero.addEventListener("click", e => { const b = e.target.closest("[data-go]"); if (b) goTo(+b.dataset.go); });
+    hero.addEventListener("pointermove", e => {
+      if (reduce) return;
+      heroMx = (e.clientX / Math.max(1, W) - 0.5) * 2;
+      heroMy = (e.clientY / Math.max(1, H) - 0.5) * 2;
+      const hEl = hls[cur];
+      if (hEl) hEl.style.transform = `translate3d(calc(-50% + ${(-heroMx * 10).toFixed(1)}px), ${(-heroMy * 7).toFixed(1)}px, 0)`;
+    });
+    hero.addEventListener("pointerenter", () => hover = true);
+    hero.addEventListener("pointerleave", () => {
+      hover = false; lastChange = performance.now(); heroMx = 0; heroMy = 0;
+      hls.forEach(hEl => { hEl.style.transform = "translateX(-50%)"; });
+    });
+    hero.addEventListener("focusin", () => hover = true);
+    hero.addEventListener("focusout", () => { hover = false; lastChange = performance.now(); });
   }
-  hero.addEventListener("click", e => { const b = e.target.closest("[data-go]"); if (b) goTo(+b.dataset.go); });
-  hero.addEventListener("pointermove", e => {
-    if (reduce) return;
-    heroMx = (e.clientX / Math.max(1, W) - 0.5) * 2;
-    heroMy = (e.clientY / Math.max(1, H) - 0.5) * 2;
-    const hEl = hls[cur];
-    if (hEl) hEl.style.transform = `translate3d(calc(-50% + ${(-heroMx * 10).toFixed(1)}px), ${(-heroMy * 7).toFixed(1)}px, 0)`;
-  });
-  hero.addEventListener("pointerenter", () => hover = true);
-  hero.addEventListener("pointerleave", () => {
-    hover = false; lastChange = performance.now(); heroMx = 0; heroMy = 0;
-    hls.forEach(hEl => { hEl.style.transform = "translateX(-50%)"; });
-  });
-  hero.addEventListener("focusin", () => hover = true);
-  hero.addEventListener("focusout", () => { hover = false; lastChange = performance.now(); });
 
   /* ---------- services reel ---------- */
   const reel = $("#services");
-  reel.innerHTML = `<div class="stick">${S.map((s, k) => `
-    <div class="rscene" data-k="${k}" style="${vars(s)}">
-      ${k ? `<div class="rope"><div class="cord"><div class="bob">${s.bob}</div></div></div>` : ""}
-      <div class="rin">
-        <div class="rtop">
-          <span class="rlabel">0${k + 1} / 04 · What I build <span class="rprogress"><i style="width:${(k + 1) * 25}%"></i></span></span>
-          <nav class="rtabs" aria-label="Services"><div class="pillrow">${S.map((t, j) => `<button type="button" data-reel="${j}" aria-pressed="${j === k}"><i style="background:${t.bg}"></i>${t.name}</button>`).join("")}</div></nav>
-        </div>
-        <div>
-          <h3 class="rname ${s.cls}">${s.name}</h3>
-          <div class="rgrid">
-            <div>
-              <p>${s.desc}</p>
-              <div class="rchips">${s.chips.map(c => `<a class="rchip ripple-target" href="#contact" data-service="${c.sel}"><span>${c.label}</span><b>${c.price}</b></a>`).join("")}</div>
-              <a class="cta ripple-target" href="#contact" data-service="${s.selectVal}">${s.ask}</a>
+  let measureReel = () => {}, reelFx = () => {}, reelTop = 0, reelH = 0;
+  if (reel) {
+    reel.innerHTML = `<div class="stick">${S.map((s, k) => `
+      <div class="rscene" data-k="${k}" style="${vars(s)}">
+        ${k ? `<div class="rope"><div class="cord"><div class="bob">${s.bob}</div></div></div>` : ""}
+        <div class="rin">
+          <div class="rtop">
+            <span class="rlabel">0${k + 1} / 04 · What I build <span class="rprogress"><i style="width:${(k + 1) * 25}%"></i></span></span>
+            <nav class="rtabs" aria-label="Services"><div class="pillrow">${S.map((t, j) => `<button type="button" data-reel="${j}" aria-pressed="${j === k}"><i style="background:${t.bg}"></i>${t.name}</button>`).join("")}</div></nav>
+          </div>
+          <div>
+            <h3 class="rname ${s.cls}">${s.name}</h3>
+            <div class="rgrid">
+              <div>
+                <p>${s.desc}</p>
+                <div class="rchips">${s.chips.map(c => `<a class="rchip ripple-target" href="#contact" data-service="${c.sel}"><span>${c.label}</span><b>${c.price}</b></a>`).join("")}</div>
+                <a class="cta ripple-target" href="#contact" data-service="${s.selectVal}">${s.ask}</a>
+              </div>
+              <ul>${s.items.map(i => `<li>${i}</li>`).join("")}</ul>
             </div>
-            <ul>${s.items.map(i => `<li>${i}</li>`).join("")}</ul>
           </div>
         </div>
-      </div>
-    </div>`).join("")}</div>`;
-  const stick = $(".stick", reel), rs = $$(".rscene", reel);
-  const rcords = rs.map(s => $(".cord", s)), rins = rs.map(s => $(".rin", s));
-  const OFF = 70;
-  let RW, RH, RPx, RPy, RL, RM, reelTop = 0, reelH = 0, ra = -1;
-  function measureReel() {
-    RW = stick.clientWidth; RH = stick.clientHeight; RPx = RW / 2; RPy = -1.3 * RH; RL = 1.9 * RH; RM = OFF + RH * TAU + 140;
-    rcords.forEach(c => { if (c) { c.style.left = RPx + "px"; c.style.top = RPy + "px"; c.style.height = RL + "px"; } });
+      </div>`).join("")}</div>`;
+    const stick = $(".stick", reel), rs = $$(".rscene", reel);
+    const rcords = rs.map(s => $(".cord", s)), rins = rs.map(s => $(".rin", s));
+    const OFF = 70;
+    let RW, RH, RPx, RPy, RL, RM, ra = -1;
+    measureReel = () => {
+      RW = stick.clientWidth; RH = stick.clientHeight; RPx = RW / 2; RPy = -1.3 * RH; RL = 1.9 * RH; RM = OFF + RH * TAU + 140;
+      rcords.forEach(c => { if (c) { c.style.left = RPx + "px"; c.style.top = RPy + "px"; c.style.height = RL + "px"; } });
+    };
+    reelFx = () => {
+      const P = clamp((sy - reelTop) / Math.max(1, reelH - RH)), ph = P * 3.5;
+      let active = 0;
+      for (let k = 1; k < 4; k++) {
+        const p = smooth(clamp((ph - (k - 1) - .45) / .55)), sc = rs[k];
+        if (p <= 0) { if (sc._v !== 0) { sc._v = 0; sc.style.visibility = "hidden"; sc.style.clipPath = ""; } continue; }
+        if (sc._v !== 1) { sc._v = 1; sc.style.visibility = ""; }
+        rins[k].style.transform = `translateX(${(1 - p) * -70}px)`;
+        if (p >= 1) { sc.style.clipPath = "none"; active = k; continue; }
+        if (p >= .5) active = k;
+        const bx = lerp(-RM, RW + 120, p), a = Math.asin(clamp((bx - RPx) / RL, -.95, .95)), by = RPy + RL * Math.cos(a);
+        const ex = y => bx + OFF + (by - y) * TAU;
+        rcords[k].style.transform = `rotate(${-a}rad)`;
+        sc.style.clipPath = `polygon(0 0,${ex(0)}px 0,${ex(RH)}px ${RH}px,0 ${RH}px)`;
+      }
+      if (active !== ra) { ra = active; rs.forEach((s, i) => { s.inert = i !== active; }); }
+    };
+    reel.addEventListener("click", e => {
+      const b = e.target.closest("[data-reel]"); if (!b) return;
+      const k = +b.dataset.reel, phT = k === 0 ? .1 : k + .2;
+      scrollTo({ top: reelTop + phT / 3.5 * (reelH - RH), behavior: reduce ? "auto" : "smooth" });
+    });
   }
-  function reelFx() {
-    const P = clamp((sy - reelTop) / Math.max(1, reelH - RH)), ph = P * 3.5;
-    let active = 0;
-    for (let k = 1; k < 4; k++) {
-      const p = smooth(clamp((ph - (k - 1) - .45) / .55)), sc = rs[k];
-      if (p <= 0) { if (sc._v !== 0) { sc._v = 0; sc.style.visibility = "hidden"; sc.style.clipPath = ""; } continue; }
-      if (sc._v !== 1) { sc._v = 1; sc.style.visibility = ""; }
-      rins[k].style.transform = `translateX(${(1 - p) * -70}px)`;
-      if (p >= 1) { sc.style.clipPath = "none"; active = k; continue; }
-      if (p >= .5) active = k;
-      const bx = lerp(-RM, RW + 120, p), a = Math.asin(clamp((bx - RPx) / RL, -.95, .95)), by = RPy + RL * Math.cos(a);
-      const ex = y => bx + OFF + (by - y) * TAU;
-      rcords[k].style.transform = `rotate(${-a}rad)`;
-      sc.style.clipPath = `polygon(0 0,${ex(0)}px 0,${ex(RH)}px ${RH}px,0 ${RH}px)`;
-    }
-    if (active !== ra) { ra = active; rs.forEach((s, i) => { s.inert = i !== active; }); }
-  }
-  reel.addEventListener("click", e => {
-    const b = e.target.closest("[data-reel]"); if (!b) return;
-    const k = +b.dataset.reel, phT = k === 0 ? .1 : k + .2;
-    scrollTo({ top: reelTop + phT / 3.5 * (reelH - RH), behavior: reduce ? "auto" : "smooth" });
-  });
 
   /* ---------- pricing grid & category filter ---------- */
   const pricingGrid = $("#pricing-grid");
   const waSvg = `<svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12.03 2a9.97 9.97 0 0 0-8.44 15.27L2 22l4.86-1.56A9.98 9.98 0 1 0 12.03 2zm5.82 14.12c-.24.68-1.42 1.3-1.97 1.38-.52.08-1.18.11-1.91-.12-.44-.14-1-.33-1.73-.64-3.04-1.31-5.02-4.38-5.17-4.58-.15-.2-1.24-1.65-1.24-3.15s.78-2.23 1.06-2.54c.28-.31.61-.39.81-.39h.58c.19 0 .44-.07.69.52.25.6.86 2.09.94 2.24.08.15.13.33.03.53-.1.2-.15.33-.3.5-.15.17-.32.39-.45.52-.15.15-.31.31-.13.61.18.3.78 1.29 1.68 2.09 1.15 1.03 2.12 1.35 2.43 1.5.3.15.48.13.66-.08.18-.2.76-.88.96-1.18.2-.3.41-.25.68-.15.28.1 1.75.83 2.05.98.3.15.5.22.58.35.08.13.08.73-.16 1.41z"/></svg>`;
-
-  pricingGrid.innerHTML = SERVICES.map((sv, idx) => `
-    <article class="p-card rv" data-cat="${sv.cat}" data-id="${sv.id}">
-      <div>
-        <div class="p-top">
-          <span class="p-idx">${String(idx + 1).padStart(2, "0")}</span>
-          <span class="p-cat">${sv.catLabel}</span>
-        </div>
-        <h3 class="p-title">${sv.name}</h3>
-        <div class="p-price-row">
-          <span class="p-price">${sv.price}</span>
-          <span class="p-unit">${sv.unit}</span>
-        </div>
-        <p class="p-desc">${sv.desc}</p>
-        <ul class="p-list">${sv.items.map(it => `<li>${it}</li>`).join("")}</ul>
-      </div>
-      <div class="p-foot">
-        <button type="button" class="p-book ripple-target" data-pick-service="${sv.selectVal}">Select &amp; Inquire &rarr;</button>
-        <button type="button" class="p-wa ripple-target" data-wa-msg="${sv.waMsg.replace(/"/g, "&quot;")}" aria-label="Chat on WhatsApp about ${sv.name}" title="Ask on WhatsApp">${waSvg}</button>
-      </div>
-    </article>`).join("");
-
-  const pCards = $$(".p-card", pricingGrid);
-  pCards.forEach(card => {
-    card.addEventListener("pointermove", e => {
-      const r = card.getBoundingClientRect();
-      card.style.setProperty("--mx", (e.clientX - r.left) + "px");
-      card.style.setProperty("--my", (e.clientY - r.top) + "px");
-    });
-  });
-
   const filterBar = $(".filter-bar");
   const filterInk = $("#filter-ink");
-  const filterBtns = $$(".filter-btn", filterBar);
   const moveFilterInk = btn => {
     if (!btn || !filterInk) return;
     filterInk.style.width = btn.offsetWidth + "px";
     filterInk.style.transform = `translateX(${btn.offsetLeft - 5}px)`;
   };
-  filterBtns.forEach(btn => {
-    btn.addEventListener("click", () => {
-      const cat = btn.dataset.cat;
-      filterBtns.forEach(b => { b.classList.toggle("is-active", b === btn); b.setAttribute("aria-selected", b === btn); });
-      moveFilterInk(btn);
-      let visIdx = 0;
-      pCards.forEach(card => {
-        const show = cat === "all" || card.dataset.cat === cat;
-        card.classList.toggle("is-hidden", !show);
-        card.classList.remove("is-entering");
-        if (show) {
-          void card.offsetWidth;
-          card.style.animationDelay = (visIdx * 45) + "ms";
-          card.classList.add("is-entering");
-          setQ(card, 1);
-          visIdx++;
-        }
+
+  if (pricingGrid) {
+    pricingGrid.innerHTML = SERVICES.map((sv, idx) => `
+      <article class="p-card rv" data-cat="${sv.cat}" data-id="${sv.id}">
+        <div>
+          <div class="p-top">
+            <span class="p-idx">${String(idx + 1).padStart(2, "0")}</span>
+            <span class="p-cat">${sv.catLabel}</span>
+          </div>
+          <h3 class="p-title">${sv.name}</h3>
+          <div class="p-price-row">
+            <span class="p-price">${sv.price}</span>
+            <span class="p-unit">${sv.unit}</span>
+          </div>
+          <p class="p-desc">${sv.desc}</p>
+          <ul class="p-list">${sv.items.map(it => `<li>${it}</li>`).join("")}</ul>
+        </div>
+        <div class="p-foot">
+          <button type="button" class="p-book ripple-target" data-pick-service="${sv.selectVal}">Select &amp; Inquire &rarr;</button>
+          <button type="button" class="p-wa ripple-target" data-wa-msg="${sv.waMsg.replace(/"/g, "&quot;")}" aria-label="Chat on WhatsApp about ${sv.name}" title="Ask on WhatsApp">${waSvg}</button>
+        </div>
+      </article>`).join("");
+
+    const pCards = $$(".p-card", pricingGrid);
+    pCards.forEach(card => {
+      card.addEventListener("pointermove", e => {
+        const r = card.getBoundingClientRect();
+        card.style.setProperty("--mx", (e.clientX - r.left) + "px");
+        card.style.setProperty("--my", (e.clientY - r.top) + "px");
       });
-      setTimeout(cache, 60);
     });
-  });
+
+    const filterBtns = $$(".filter-btn", filterBar);
+    filterBtns.forEach(btn => {
+      btn.addEventListener("click", () => {
+        const cat = btn.dataset.cat;
+        filterBtns.forEach(b => { b.classList.toggle("is-active", b === btn); b.setAttribute("aria-selected", b === btn); });
+        moveFilterInk(btn);
+        let visIdx = 0;
+        pCards.forEach(card => {
+          const show = cat === "all" || card.dataset.cat === cat;
+          card.classList.toggle("is-hidden", !show);
+          card.classList.remove("is-entering");
+          if (show) {
+            void card.offsetWidth;
+            card.style.animationDelay = (visIdx * 45) + "ms";
+            card.classList.add("is-entering");
+            setQ(card, 1);
+            visIdx++;
+          }
+        });
+        setTimeout(cache, 60);
+      });
+    });
+  }
 
   /* ---------- interactive process steps ---------- */
   const stepDescs = [
@@ -527,6 +549,167 @@
     });
   };
 
+  /* ---------- subpage interactive modules (Projects / Skills / How I Work) ---------- */
+  // 1. Projects page: Grid/List switcher + hover spotlight + live iframe preview toggle
+  const projGrid = $("#proj-grid");
+  if (projGrid) {
+    $$(".proj-card", projGrid).forEach(card => {
+      card.addEventListener("pointermove", e => {
+        const r = card.getBoundingClientRect();
+        card.style.setProperty("--mx", (e.clientX - r.left) + "px");
+        card.style.setProperty("--my", (e.clientY - r.top) + "px");
+      });
+      const prevBtn = $(".proj-preview-btn", card);
+      const stage = $(".proj-stage", card);
+      const iframe = $(".proj-iframe", card);
+      if (prevBtn && stage && iframe) {
+        prevBtn.addEventListener("click", () => {
+          const active = stage.classList.toggle("has-frame");
+          if (active && !iframe.src) iframe.src = prevBtn.dataset.previewUrl;
+          prevBtn.textContent = active ? "Hide Live Preview" : "Live Preview";
+        });
+      }
+    });
+    $$(".view-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        $$(".view-btn").forEach(b => b.classList.toggle("is-active", b === btn));
+        projGrid.classList.toggle("is-list", btn.dataset.view === "list");
+        setTimeout(cache, 80);
+      });
+    });
+  }
+
+  // 2. Skills & Tools page: category filter + interactive tool spotlight
+  const skillsGrid = $("#skills-grid");
+  if (skillsGrid) {
+    const sCards = $$(".skill-card", skillsGrid);
+    const sBtns = $$(".skills-filter-btn");
+    const sInk = $("#skills-filter-ink");
+    const moveSkillsInk = btn => {
+      if (!btn || !sInk) return;
+      sInk.style.width = btn.offsetWidth + "px";
+      sInk.style.transform = `translateX(${btn.offsetLeft - 5}px)`;
+    };
+    sBtns.forEach(btn => {
+      btn.addEventListener("click", () => {
+        const cat = btn.dataset.scat;
+        sBtns.forEach(b => { b.classList.toggle("is-active", b === btn); b.setAttribute("aria-selected", b === btn); });
+        moveSkillsInk(btn);
+        let vis = 0;
+        sCards.forEach(card => {
+          const show = cat === "all" || card.dataset.scat === cat;
+          card.classList.toggle("is-hidden", !show);
+          card.classList.remove("is-entering");
+          if (show) {
+            void card.offsetWidth;
+            card.style.animationDelay = (vis * 50) + "ms";
+            card.classList.add("is-entering");
+            setQ(card, 1);
+            vis++;
+          }
+        });
+        setTimeout(cache, 60);
+      });
+    });
+    addEventListener("resize", () => moveSkillsInk($(".skills-filter-btn.is-active")));
+    setTimeout(() => moveSkillsInk($(".skills-filter-btn.is-active")), 40);
+
+    const tsPill = $("#ts-pill"), tsText = $("#ts-text");
+    $$(".tool-pill", skillsGrid).forEach(pill => {
+      pill.addEventListener("click", () => {
+        $$(".tool-pill.is-selected", skillsGrid).forEach(p => p.classList.remove("is-selected"));
+        pill.classList.add("is-selected");
+        if (tsPill && tsText) {
+          tsText.style.opacity = "0";
+          setTimeout(() => {
+            tsPill.textContent = pill.textContent.trim();
+            tsText.textContent = pill.dataset.tip;
+            tsText.style.opacity = "1";
+          }, 120);
+        }
+      });
+    });
+  }
+
+  // 3. How I Work page: phase tabs + readiness checklist ring
+  const hiwTabs = $$(".hiw-tab");
+  const hiwPanel = $("#hiw-panel");
+  if (hiwTabs.length && hiwPanel) {
+    const phases = [
+      {
+        badge: "Phase 01 · Listen & Clarify",
+        title: "Start with the real problem, not a feature list",
+        body: "Before touching code or design tools, we talk through what your business actually needs—who the visitors or users are, what action you want them to take, and what is currently slowing you down.",
+        checks: [
+          "15-minute conversation over WhatsApp or email—no bloated questionnaires",
+          "Honest advice if a simpler, less expensive solution fits better",
+          "Clear alignment on tone, references, and primary goal"
+        ]
+      },
+      {
+        badge: "Phase 02 · Scope & Negotiable Quote",
+        title: "Every deliverable and rupee agreed upfront",
+        body: "You receive a plain-English scope outline listing pages or screens, expected timeline, and a fair starting price adjusted to your budget—with zero surprise add-ons midway.",
+        checks: [
+          "Written list of what is included before work starts",
+          "Flexible & negotiable pricing tailored to startup or small-business budgets",
+          "Clear milestone dates so you know when previews arrive"
+        ]
+      },
+      {
+        badge: "Phase 03 · Build with Live Previews",
+        title: "See working progress early, adjust effortlessly",
+        body: "Instead of disappearing for weeks, I share live Vercel preview links as sections and flows come together so you can test on your own phone and refine details early.",
+        checks: [
+          "Live preview links you can open on mobile and desktop",
+          "Revisions handled smoothly while layouts are still fresh",
+          "Speed, responsiveness, and accessibility checked at each step"
+        ]
+      },
+      {
+        badge: "Phase 04 · Clean Launch & Handover",
+        title: "Full ownership with zero lock-in",
+        body: "Once approved, everything goes live cleanly. You keep your source code, design files, accounts, and a short walkthrough—plus optional ₹999/mo maintenance if you'd rather have me look after updates.",
+        checks: [
+          "Complete source files, editable assets, and deployment handover",
+          "Short walkthrough or written guide so your team feels confident",
+          "Reachable directly on WhatsApp or email for fixes and future phases"
+        ]
+      }
+    ];
+    hiwTabs.forEach((tab, idx) => {
+      tab.addEventListener("click", () => {
+        hiwTabs.forEach(t => t.classList.toggle("is-active", t === tab));
+        const d = phases[idx];
+        hiwPanel.classList.remove("is-anim");
+        void hiwPanel.offsetWidth;
+        hiwPanel.classList.add("is-anim");
+        hiwPanel.innerHTML = `<span class="hiw-panel-badge">${d.badge}</span><h2>${d.title}</h2><p>${d.body}</p><ul class="hiw-checks">${d.checks.map(c => `<li>${c}</li>`).join("")}</ul>`;
+      });
+    });
+  }
+
+  const readinessBox = $("#readiness-box");
+  if (readinessBox) {
+    const boxes = $$("input[type='checkbox']", readinessBox);
+    const ringFg = $("#r-ring-fg"), pctEl = $("#r-pct"), msgEl = $("#r-msg");
+    const circ = 2 * Math.PI * 44;
+    if (ringFg) ringFg.style.strokeDasharray = circ.toFixed(2);
+    const updateReadiness = () => {
+      const done = boxes.filter(b => b.checked).length;
+      const pct = Math.round((done / boxes.length) * 100);
+      if (ringFg) ringFg.style.strokeDashoffset = (circ * (1 - pct / 100)).toFixed(2);
+      if (pctEl) pctEl.textContent = pct + "%";
+      if (msgEl) {
+        if (pct === 0) msgEl.textContent = "Tick any items you already have—even 1 is enough to start a conversation.";
+        else if (pct < 75) msgEl.textContent = "Great start! We can shape the rest together during our initial chat.";
+        else msgEl.textContent = "You're completely ready to kick off—send your brief or open WhatsApp!";
+      }
+    };
+    boxes.forEach(b => b.addEventListener("change", updateReadiness));
+    updateReadiness();
+  }
+
   /* ---------- text splitting and scroll items ---------- */
   const words = (el, mask) => {
     const t = el.textContent.trim(); el.setAttribute("aria-label", t);
@@ -534,12 +717,12 @@
     return [...el.children];
   };
   const items = [];
-  const stmt = $("#stmt"); items.push({ el: stmt, type: "stmt", w: words(stmt, false) });
+  const stmt = $("#stmt"); if (stmt) items.push({ el: stmt, type: "stmt", w: words(stmt, false) });
   $$(".rise").forEach(el => items.push({ el, type: "rise", w: words(el, true) }));
   $$(".rv, .rv-s").forEach(el => items.push({ el, type: "rv" }));
   stepLis.forEach((el, i) => items.push({ el, type: "st", i }));
   const quoteEl = $("#quote-main");
-  items.push({ el: quoteEl, type: "quote", w: words(quoteEl, true) });
+  if (quoteEl) items.push({ el: quoteEl, type: "quote", w: words(quoteEl, true) });
 
   const metricsBox = $("#metrics");
   const docTop = el => { let t = 0; for (; el; el = el.offsetParent) t += el.offsetTop; return t; };
@@ -547,12 +730,14 @@
 
   function cache() {
     items.forEach(o => { o.top = docTop(o.el); o.h = o.el.offsetHeight; });
-    const row = stepLis[0]?.offsetTop || 0;
-    items.forEach(o => { if (o.type === "st") o.d = stepLis[o.i].offsetTop === row ? o.i * .16 : 0; });
+    if (stepLis.length) {
+      const row = stepLis[0].offsetTop;
+      items.forEach(o => { if (o.type === "st") o.d = stepLis[o.i].offsetTop === row ? o.i * .16 : 0; });
+    }
     metricsTop = metricsBox ? docTop(metricsBox) : 0;
-    reelTop = docTop(reel); reelH = reel.offsetHeight;
+    if (reel) { reelTop = docTop(reel); reelH = reel.offsetHeight; }
     total = Math.max(1, document.documentElement.scrollHeight - innerHeight);
-    moveFilterInk($(".filter-btn.is-active", filterBar));
+    if (filterBar) moveFilterInk($(".filter-btn.is-active", filterBar));
   }
 
   /* ---------- interactive background canvas (sheet topographic flow + grid) ---------- */
@@ -640,7 +825,10 @@
   const thread = $("#thread");
   const stickyNav = $("#sticky-nav");
   const navLinks = $$(".sticky-links a");
-  const navTargets = navLinks.map(a => $(a.getAttribute("href")));
+  const navTargets = navLinks.map(a => {
+    const href = a.getAttribute("href") || "";
+    return href.startsWith("#") ? $(href) : null;
+  });
   let sy = scrollY, psy = sy, lastSy = -1, vh = innerHeight, total = 1, ang = 0, angv = 0;
 
   function fx(dt, now) {
@@ -659,12 +847,14 @@
 
     if (sy !== lastSy) {
       lastSy = sy;
-      const t = clamp(sy / Math.max(1, H));
-      hero.style.transform = t ? `scale(${1 - .06 * t})` : "";
-      hero.style.borderRadius = t ? `${t * 28}px` : "";
-      veil.style.opacity = (t * .55).toFixed(3);
+      if (hero) {
+        const t = clamp(sy / Math.max(1, H));
+        hero.style.transform = t ? `scale(${1 - .06 * t})` : "";
+        hero.style.borderRadius = t ? `${t * 28}px` : "";
+        if (hero._veil) hero._veil.style.opacity = (t * .55).toFixed(3);
+      }
 
-      if (stickyNav) stickyNav.classList.toggle("is-shown", sy > H * 0.82);
+      if (stickyNav) stickyNav.classList.toggle("is-shown", hero ? sy > H * 0.82 : sy > 110);
       navTargets.forEach((sec, idx) => {
         if (!sec) return;
         const r = sec.getBoundingClientRect();
@@ -684,7 +874,6 @@
           const p = clamp((vh * .88 - rel) / (vh * .5)), n = o.w.length;
           o.w.forEach((w, j) => setQ(w, clamp(p * (n + 6) - j)));
         } else if (o.type === "quote") {
-          // Guarantees 100% completion well before bottom of page
           const span = Math.min(vh * .26, 210);
           let r = clamp((vh * .98 - rel) / span);
           if (sy >= total - 36) r = 1;
@@ -692,27 +881,33 @@
           o.w.forEach((w, j) => setQ(w, clamp((r - j * d) / (1 - d * (n - 1)))));
         }
       }
-      reelFx();
-      const prog = clamp(sy / total);
-      thread.style.setProperty("--p", prog.toFixed(4));
-      thread.style.setProperty("--y", (prog * (vh - 48)).toFixed(1) + "px");
-      thread.style.setProperty("--to", sy > H * .6 ? 1 : 0);
+      if (reel) reelFx();
+      if (thread) {
+        const prog = clamp(sy / total);
+        thread.style.setProperty("--p", prog.toFixed(4));
+        thread.style.setProperty("--y", (prog * (vh - 48)).toFixed(1) + "px");
+        thread.style.setProperty("--to", sy > (hero ? H * .6 : 120) ? 1 : 0);
+      }
     }
 
-    const target = Math.sin(sy / 150) * clamp(Math.abs(v) / 9) * .6;
-    angv += (-60 * (ang - target) - 7 * angv) * dt; ang += angv * dt;
-    thread.style.setProperty("--a", ang.toFixed(4) + "rad");
+    if (thread) {
+      const target = Math.sin(sy / 150) * clamp(Math.abs(v) / 9) * .6;
+      angv += (-60 * (ang - target) - 7 * angv) * dt; ang += angv * dt;
+      thread.style.setProperty("--a", ang.toFixed(4) + "rad");
+    }
 
-    if (sy > H * 0.5) drawBgCanvas(dt, v, now);
+    if (!hero || sy > H * 0.5) drawBgCanvas(dt, v, now);
   }
 
   let last = performance.now();
   function frame(now) {
     const dt = Math.min(.033, (now - last) / 1000); last = now;
-    visible = scrollY < H * .98;
-    if (visible && !document.hidden) {
-      step(dt, now);
-      if (phase === "idle" && !hover && now - lastChange > 7000) goTo((cur + 1) % S.length);
+    if (hero) {
+      visible = scrollY < H * .98;
+      if (visible && !document.hidden) {
+        step(dt, now);
+        if (phase === "idle" && !hover && now - lastChange > 7000) goTo((cur + 1) % S.length);
+      }
     }
     fx(dt, now);
     requestAnimationFrame(frame);
@@ -745,7 +940,7 @@
       const opt = [...sel.options].find(o => o.value === serviceVal);
       if (opt) sel.value = serviceVal;
     }
-    qChips.forEach(c => c.classList.toggle("is-picked", c.dataset.pick === sel.value));
+    qChips.forEach(c => c.classList.toggle("is-picked", sel && c.dataset.pick === sel.value));
     if (waPreview) waPreview.textContent = `“${getCurrentWaMessage()}”`;
     if (shouldScroll && form) {
       $("#contact").scrollIntoView({ behavior: reduce ? "auto" : "smooth" });
@@ -755,6 +950,9 @@
       setTimeout(() => form.classList.remove("is-highlighted"), 1800);
     }
   };
+
+  const urlSvc = new URLSearchParams(location.search).get("service");
+  if (urlSvc && sel) selectServiceAndScroll(urlSvc, false);
 
   document.addEventListener("click", e => {
     const svcLink = e.target.closest("[data-service]");
@@ -785,92 +983,94 @@
   $("#wa-fab")?.addEventListener("click", () => openWhatsApp(getCurrentWaMessage()));
 
   /* ---------- direct email form submission ---------- */
-  const out = $("#out"), err = $("#err"), submitBtn = $("#submit-btn"), btnLabel = $(".btn-label", submitBtn);
-  const outTitle = $("#out-title"), outNote = $("#outnote"), mailFallback = $("#mail-fallback");
-  let lastComposedText = "", lastSubject = "";
+  if (form) {
+    const out = $("#out"), err = $("#err"), submitBtn = $("#submit-btn"), btnLabel = $(".btn-label", submitBtn);
+    const outTitle = $("#out-title"), outNote = $("#outnote"), mailFallback = $("#mail-fallback");
+    let lastComposedText = "", lastSubject = "";
 
-  const openMailClient = () => {
-    const mailto = `mailto:${MAIL_TARGET}?subject=${encodeURIComponent(lastSubject)}&body=${encodeURIComponent(lastComposedText)}`;
-    window.location.href = mailto;
-  };
+    const openMailClient = () => {
+      const mailto = `mailto:${MAIL_TARGET}?subject=${encodeURIComponent(lastSubject)}&body=${encodeURIComponent(lastComposedText)}`;
+      window.location.href = mailto;
+    };
 
-  form.addEventListener("submit", async e => {
-    e.preventDefault();
-    const name = $("#f-name").value.trim();
-    const contact = $("#f-contact").value.trim();
-    const budget = $("#f-budget").value.trim();
-    const msg = $("#f-msg").value.trim();
-    const svc = sel.value;
+    form.addEventListener("submit", async e => {
+      e.preventDefault();
+      const name = $("#f-name").value.trim();
+      const contact = $("#f-contact").value.trim();
+      const budget = $("#f-budget").value.trim();
+      const msg = $("#f-msg").value.trim();
+      const svc = sel.value;
 
-    if (!name || !contact || !msg) {
-      err.textContent = "Please add your name, how to reach you, and a few lines about your project.";
-      err.hidden = false;
-      return;
-    }
-    err.hidden = true;
-
-    lastSubject = `New Project Inquiry: ${svc} — from ${name}`;
-    lastComposedText = `Hi Tuhin,\n\nI'm ${name} and I'm interested in: ${svc}.${budget ? `\nBudget / Timeline: ${budget}` : ""}\n\n${msg}\n\nReply to me at: ${contact}`;
-
-    submitBtn.disabled = true;
-    btnLabel.textContent = "Sending...";
-
-    let delivered = false;
-    const isHttp = location.protocol === "http:" || location.protocol === "https:";
-
-    if (isHttp) {
-      try {
-        const res = await fetch(`https://formsubmit.co/ajax/${MAIL_TARGET}`, {
-          method: "POST",
-          headers: { "Content-Type": "application/json", "Accept": "application/json" },
-          body: JSON.stringify({
-            _subject: lastSubject,
-            _template: "table",
-            _captcha: "false",
-            name,
-            contact,
-            service: svc,
-            budget: budget || "Flexible / Negotiable",
-            message: msg
-          })
-        });
-        const data = await res.json().catch(() => ({}));
-        if (res.ok && (data.success === true || data.success === "true")) {
-          delivered = true;
-        }
-      } catch {
-        delivered = false;
+      if (!name || !contact || !msg) {
+        err.textContent = "Please add your name, how to reach you, and a few lines about your project.";
+        err.hidden = false;
+        return;
       }
-    }
+      err.hidden = true;
 
-    submitBtn.disabled = false;
-    btnLabel.textContent = "Send to Tuhin";
-    $("#copied").textContent = "";
-    out.hidden = false;
+      lastSubject = `New Project Inquiry: ${svc} — from ${name}`;
+      lastComposedText = `Hi Tuhin,\n\nI'm ${name} and I'm interested in: ${svc}.${budget ? `\nBudget / Timeline: ${budget}` : ""}\n\n${msg}\n\nReply to me at: ${contact}`;
 
-    if (delivered) {
-      outTitle.textContent = "Message sent straight to Tuhin!";
-      outNote.textContent = "Thank you for reaching out. Expect a reply within 24 hours—or tap WhatsApp below if you want to chat right away.";
-      mailFallback.hidden = true;
-    } else {
-      outTitle.textContent = "Ready to send directly";
-      outNote.textContent = "Tap 'Open in Email App' to send straight from your mail client, or tap 'Send via WhatsApp' for instant delivery.";
-      mailFallback.hidden = false;
-      if (!isHttp) openMailClient();
-    }
+      submitBtn.disabled = true;
+      btnLabel.textContent = "Sending...";
 
-    setTimeout(cache, 60);
-  });
+      let delivered = false;
+      const isHttp = location.protocol === "http:" || location.protocol === "https:";
 
-  mailFallback?.addEventListener("click", openMailClient);
-  $("#wa-send-form")?.addEventListener("click", () => openWhatsApp(lastComposedText || getCurrentWaMessage()));
-  $("#copy")?.addEventListener("click", async () => {
-    const note = $("#copied");
-    try {
-      await navigator.clipboard.writeText(lastComposedText || getCurrentWaMessage());
-      note.textContent = "Message copied!";
-    } catch {
-      note.textContent = "Copy unavailable in this browser";
-    }
-  });
+      if (isHttp) {
+        try {
+          const res = await fetch(`https://formsubmit.co/ajax/${MAIL_TARGET}`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json", "Accept": "application/json" },
+            body: JSON.stringify({
+              _subject: lastSubject,
+              _template: "table",
+              _captcha: "false",
+              name,
+              contact,
+              service: svc,
+              budget: budget || "Flexible / Negotiable",
+              message: msg
+            })
+          });
+          const data = await res.json().catch(() => ({}));
+          if (res.ok && (data.success === true || data.success === "true")) {
+            delivered = true;
+          }
+        } catch {
+          delivered = false;
+        }
+      }
+
+      submitBtn.disabled = false;
+      btnLabel.textContent = "Send to Tuhin";
+      $("#copied").textContent = "";
+      out.hidden = false;
+
+      if (delivered) {
+        outTitle.textContent = "Message sent straight to Tuhin!";
+        outNote.textContent = "Thank you for reaching out. Expect a reply within 24 hours—or tap WhatsApp below if you want to chat right away.";
+        mailFallback.hidden = true;
+      } else {
+        outTitle.textContent = "Ready to send directly";
+        outNote.textContent = "Tap 'Open in Email App' to send straight from your mail client, or tap 'Send via WhatsApp' for instant delivery.";
+        mailFallback.hidden = false;
+        if (!isHttp) openMailClient();
+      }
+
+      setTimeout(cache, 60);
+    });
+
+    mailFallback?.addEventListener("click", openMailClient);
+    $("#wa-send-form")?.addEventListener("click", () => openWhatsApp(lastComposedText || getCurrentWaMessage()));
+    $("#copy")?.addEventListener("click", async () => {
+      const note = $("#copied");
+      try {
+        await navigator.clipboard.writeText(lastComposedText || getCurrentWaMessage());
+        note.textContent = "Message copied!";
+      } catch {
+        note.textContent = "Copy unavailable in this browser";
+      }
+    });
+  }
 })();

@@ -1,0 +1,233 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>How I Work — Tuhin Mandal</title>
+<meta name="theme-color" content="#121614">
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<link rel="apple-touch-icon" href="favicon.svg">
+<meta name="description" content="How Tuhin Mandal collaborates with clients: clear scoping, negotiable pricing, live preview links, and clean project handover.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;0,9..144,700;0,9..144,800;1,9..144,400;1,9..144,500&family=Instrument+Serif:ital@0;1&family=Schibsted+Grotesk:wght@400;500;600;700&family=Space+Mono:wght@400;700&family=Unbounded:wght@600;800&display=swap">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body class="sub-page">
+<a class="skip-link" href="#workflow-section">Skip to workflow</a>
+
+<nav class="sticky-nav" id="sticky-nav" aria-label="Floating navigation">
+  <div class="sticky-in">
+    <a class="sticky-brand ripple-target" href="https://tuhinmandal.vercel.app/" target="_blank" rel="noopener noreferrer" title="Visit Tuhin Mandal's Portfolio">
+      <i class="sb-dot" aria-hidden="true"></i>
+      <b>Tuhin Mandal</b>
+      <span>Portfolio ↗</span>
+    </a>
+    <div class="sticky-links">
+      <a href="index.html">Home</a>
+      <a href="projects.html">Projects</a>
+      <a href="skills.html">Skills &amp; Tools</a>
+      <a href="how-i-work.html" class="is-cur">How I Work</a>
+      <a href="index.html#pricing">Pricing</a>
+    </div>
+    <div class="sticky-actions">
+      <button type="button" class="theme-btn" id="theme-toggle-sticky" aria-label="Toggle color theme" title="Switch light / dark theme">
+        <svg class="ic-sun" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41m11.32-11.32 1.41-1.41"/></svg>
+        <svg class="ic-moon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+      </button>
+      <button type="button" class="menu-btn" data-menu-open aria-label="Open navigation menu" title="Menu">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+      </button>
+      <a class="sticky-cta ripple-target" href="index.html#contact">Start a project</a>
+    </div>
+  </div>
+</nav>
+
+<main>
+<div class="sheet" id="sheet">
+  <canvas class="bg-canvas" id="bg-canvas" aria-hidden="true"></canvas>
+
+  <header class="sub-header">
+    <a class="brand ripple-target" href="https://tuhinmandal.vercel.app/" target="_blank" rel="noopener noreferrer" aria-label="Tuhin Mandal — Web, App & AI Solutions. Click to open full portfolio website.">
+      <span class="brand-sheen" aria-hidden="true"></span>
+      <span class="brand-avatar" aria-hidden="true">TM</span>
+      <span class="brand-copy">
+        <span class="brand-row">
+          <b>Tuhin Mandal</b>
+          <span class="brand-pill"><i class="brand-dot"></i><em>Portfolio</em><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7M7 7h10v10"/></svg></span>
+        </span>
+        <span class="brand-sub">
+          <span class="bs-def">Web, App &amp; AI Solutions</span>
+          <span class="bs-hov">Open full portfolio &amp; live work &rarr;</span>
+        </span>
+      </span>
+    </a>
+    <nav class="links" aria-label="Main">
+      <a href="index.html">Home</a>
+      <a href="projects.html">Projects</a>
+      <a href="skills.html">Skills &amp; Tools</a>
+      <a href="how-i-work.html" class="is-page" aria-current="page">How I Work</a>
+      <button type="button" class="theme-btn" id="theme-toggle-sub" aria-label="Toggle color theme" title="Switch light / dark theme">
+        <svg class="ic-sun" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41m11.32-11.32 1.41-1.41"/></svg>
+        <svg class="ic-moon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+      </button>
+      <button type="button" class="menu-btn" data-menu-open aria-label="Open navigation menu" title="Menu">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+      </button>
+      <a class="start ripple-target" href="index.html#contact">Start a project</a>
+    </nav>
+  </header>
+
+  <section class="sub-hero">
+    <div class="wrap">
+      <span class="eyebrow rv">Collaboration &amp; Clarity</span>
+      <h1 class="rise">Simple steps, honest updates, and zero guesswork.</h1>
+      <p class="sub-lead rv">Working with an independent builder should feel calmer than dealing with a slow agency. Here is exactly how projects move from a quick message to a clean launch.</p>
+    </div>
+  </section>
+
+  <section class="band" id="workflow-section">
+    <div class="wrap">
+      <div class="hiw-grid">
+        <div class="hiw-nav" id="hiw-tabs" role="tablist" aria-label="Project workflow phases">
+          <button type="button" class="hiw-tab is-active rv ripple-target" role="tab">
+            <small>Phase 01 · Day 1</small>
+            <strong>Listen &amp; Clarify</strong>
+            <span>Align on the goal before any work starts</span>
+          </button>
+          <button type="button" class="hiw-tab rv ripple-target" role="tab">
+            <small>Phase 02 · Proposal</small>
+            <strong>Scope &amp; Negotiable Quote</strong>
+            <span>Clear deliverables and pricing upfront</span>
+          </button>
+          <button type="button" class="hiw-tab rv ripple-target" role="tab">
+            <small>Phase 03 · Execution</small>
+            <strong>Build with Live Previews</strong>
+            <span>Inspect real progress on your phone</span>
+          </button>
+          <button type="button" class="hiw-tab rv ripple-target" role="tab">
+            <small>Phase 04 · Delivery</small>
+            <strong>Clean Launch &amp; Handover</strong>
+            <span>Full files, walkthrough &amp; ongoing care</span>
+          </button>
+        </div>
+
+        <div class="hiw-panel rv-s" id="hiw-panel" aria-live="polite">
+          <span class="hiw-panel-badge">Phase 01 · Listen &amp; Clarify</span>
+          <h2>Start with the real problem, not a feature list</h2>
+          <p>Before touching code or design tools, we talk through what your business actually needs—who the visitors or users are, what action you want them to take, and what is currently slowing you down.</p>
+          <ul class="hiw-checks">
+            <li>15-minute conversation over WhatsApp or email—no bloated questionnaires</li>
+            <li>Honest advice if a simpler, less expensive solution fits better</li>
+            <li>Clear alignment on tone, references, and primary goal</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="band process-band">
+    <div class="wrap">
+      <span class="eyebrow eyebrow-inv rv">Day-to-Day Standards</span>
+      <h2 class="rise" style="margin:0">What working together feels like</h2>
+      <div class="avoid-grid">
+        <div class="avoid-card rv">
+          <span>01 · Direct access</span>
+          <h3>You talk to the builder</h3>
+          <p>No account managers translating your feedback. Every message goes directly to the person designing and writing the code.</p>
+        </div>
+        <div class="avoid-card rv">
+          <span>02 · Plain language</span>
+          <h3>No technical jargon</h3>
+          <p>You get clear updates on what changed, why it matters, and what feedback helps next—never confusing developer speak.</p>
+        </div>
+        <div class="avoid-card rv">
+          <span>03 · Flexible budget</span>
+          <h3>Negotiable starting rates</h3>
+          <p>Start lean with a ₹2,999 landing page or ₹799 deck, and expand only when it makes real sense for your business.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="band">
+    <div class="wrap">
+      <div class="readiness-box rv-s" id="readiness-box">
+        <div>
+          <span class="eyebrow">Quick Check</span>
+          <h2 style="margin-bottom:8px">Are you ready to start?</h2>
+          <p class="muted" style="margin:0;max-width:46ch">You don't need a 20-page brief. Tick whichever of these you already have in mind:</p>
+          <div class="r-list">
+            <label class="r-check"><input type="checkbox" checked><span>I know the main service I need (website, app, bot, or design)</span></label>
+            <label class="r-check"><input type="checkbox"><span>I have a rough idea of what I want visitors to do</span></label>
+            <label class="r-check"><input type="checkbox"><span>I have a budget range or deadline in mind</span></label>
+            <label class="r-check"><input type="checkbox"><span>I can share 1–2 examples or notes about my business</span></label>
+          </div>
+        </div>
+        <div class="r-meter">
+          <div class="r-ring-wrap">
+            <svg width="110" height="110" viewBox="0 0 110 110" aria-hidden="true">
+              <circle class="r-ring-bg" cx="55" cy="55" r="44"/>
+              <circle class="r-ring-fg" id="r-ring-fg" cx="55" cy="55" r="44"/>
+            </svg>
+            <span class="r-pct" id="r-pct">25%</span>
+          </div>
+          <p class="r-msg" id="r-msg">Great start! We can shape the rest together during our initial chat.</p>
+          <a class="btn ripple-target" href="index.html#contact">Send a quick brief &rarr;</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <div class="wrap">
+      <div class="quote-wrap">
+        <span class="quote-kicker rv">A promise to every client</span>
+        <blockquote class="quote-main" id="quote-main">Great work doesn’t shout for attention — it solves real problems, feels effortless, and earns your customers’ trust.</blockquote>
+        <div class="quote-sign rv">— Tuhin Mandal · Crafted for real businesses, never cookie-cutter templates</div>
+      </div>
+      <div class="frow rv">
+        <span>&copy; 2026 Tuhin Mandal</span>
+        <span>
+          <a href="index.html" style="text-decoration:none;margin-right:14px">Home</a>
+          <a href="projects.html" style="text-decoration:none;margin-right:14px">Projects</a>
+          <a href="skills.html" style="text-decoration:none">Skills &amp; Tools</a>
+        </span>
+        <a href="#sheet" class="back-top">Back to top ↑</a>
+      </div>
+    </div>
+  </footer>
+</div>
+</main>
+
+<div class="mobile-drawer" id="mobile-drawer" aria-hidden="true">
+  <div class="md-top">
+    <a class="sticky-brand ripple-target" href="https://tuhinmandal.vercel.app/" target="_blank" rel="noopener noreferrer">
+      <i class="sb-dot" aria-hidden="true"></i><b>Tuhin Mandal</b><span>Portfolio ↗</span>
+    </a>
+    <button type="button" class="md-close" id="md-close" aria-label="Close navigation menu">&times;</button>
+  </div>
+  <nav class="md-links" aria-label="Mobile menu">
+    <a href="index.html">Home <span>01</span></a>
+    <a href="projects.html">Projects <span>02</span></a>
+    <a href="skills.html">Skills &amp; Tools <span>03</span></a>
+    <a href="how-i-work.html" class="is-active">How I Work <span>04</span></a>
+    <a href="index.html#pricing">Pricing <span>05</span></a>
+    <a href="index.html#contact">Contact <span>06</span></a>
+  </nav>
+  <div class="md-foot">
+    <span>Independent Web, App &amp; AI Studio</span>
+    <span>Negotiable starting rates</span>
+  </div>
+</div>
+
+<button type="button" class="wa-fab ripple-target" id="wa-fab" aria-label="Chat with Tuhin on WhatsApp">
+  <span class="wa-fab-pulse" aria-hidden="true"></span>
+  <svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12.03 2a9.97 9.97 0 0 0-8.44 15.27L2 22l4.86-1.56A9.98 9.98 0 1 0 12.03 2zm5.82 14.12c-.24.68-1.42 1.3-1.97 1.38-.52.08-1.18.11-1.91-.12-.44-.14-1-.33-1.73-.64-3.04-1.31-5.02-4.38-5.17-4.58-.15-.2-1.24-1.65-1.24-3.15s.78-2.23 1.06-2.54c.28-.31.61-.39.81-.39h.58c.19 0 .44-.07.69.52.25.6.86 2.09.94 2.24.08.15.13.33.03.53-.1.2-.15.33-.3.5-.15.17-.32.39-.45.52-.15.15-.31.31-.13.61.18.3.78 1.29 1.68 2.09 1.15 1.03 2.12 1.35 2.43 1.5.3.15.48.13.66-.08.18-.2.76-.88.96-1.18.2-.3.41-.25.68-.15.28.1 1.75.83 2.05.98.3.15.5.22.58.35.08.13.08.73-.16 1.41z"/></svg>
+  <span class="wa-fab-tip">Chat on WhatsApp</span>
+</button>
+
+<div class="thread" id="thread" aria-hidden="true"><div class="tl"></div><div class="tc"><div class="tcord"></div></div></div>
+<script src="script.js"></script>
+</body>
+</html>

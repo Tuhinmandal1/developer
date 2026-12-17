@@ -24,16 +24,19 @@
       <span>Portfolio ↗</span>
     </a>
     <div class="sticky-links">
-      <a href="#about">About</a>
-      <a href="#services">Services</a>
+      <a href="projects.html">Projects</a>
+      <a href="skills.html">Skills &amp; Tools</a>
+      <a href="how-i-work.html">How I Work</a>
       <a href="#pricing">Pricing</a>
-      <a href="#process">Process</a>
       <a href="#faq">FAQ</a>
     </div>
     <div class="sticky-actions">
       <button type="button" class="theme-btn" id="theme-toggle-sticky" aria-label="Toggle color theme" title="Switch light / dark theme">
         <svg class="ic-sun" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41m11.32-11.32 1.41-1.41"/></svg>
         <svg class="ic-moon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+      </button>
+      <button type="button" class="menu-btn" data-menu-open aria-label="Open navigation menu" title="Menu">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
       </button>
       <a class="sticky-cta ripple-target" href="#contact">Start a project</a>
     </div>
@@ -135,6 +138,44 @@
             Discuss on WhatsApp
           </button>
         </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="explore-band" id="explore">
+    <div class="wrap">
+      <div class="explore-head">
+        <div>
+          <span class="eyebrow rv">Go Deeper</span>
+          <h2 class="rise">Explore the studio in detail</h2>
+        </div>
+        <p class="muted rv" style="margin:0;max-width:40ch">Inspect live deployed work, the exact tools I rely on, and how we collaborate day to day.</p>
+      </div>
+      <div class="explore-grid">
+        <a class="explore-card rv ripple-target" href="projects.html">
+          <div>
+            <small>01 · Live Work</small>
+            <h3>Projects</h3>
+            <p>Browse live Vercel deployments including Locubby, ChitthiSaathi, and Weft with inline preview toggles.</p>
+          </div>
+          <span class="explore-go">Open Projects <span>&rarr;</span></span>
+        </a>
+        <a class="explore-card rv ripple-target" href="skills.html">
+          <div>
+            <small>02 · Capabilities</small>
+            <h3>Skills &amp; Tools</h3>
+            <p>Practical engineering, AI prototyping, and design tools explained by what they deliver for your business.</p>
+          </div>
+          <span class="explore-go">Explore Skills &amp; Tools <span>&rarr;</span></span>
+        </a>
+        <a class="explore-card rv ripple-target" href="how-i-work.html">
+          <div>
+            <small>03 · Collaboration</small>
+            <h3>How I Work</h3>
+            <p>Clear checkpoints, honest timelines, flexible scope, and an interactive readiness checklist before we start.</p>
+          </div>
+          <span class="explore-go">See How I Work <span>&rarr;</span></span>
+        </a>
       </div>
     </div>
   </section>
@@ -313,13 +354,38 @@
       </div>
       <div class="frow rv">
         <span>&copy; 2026 Tuhin Mandal</span>
-        <span>Websites · Apps · AI Chatbots · Design &amp; Docs</span>
+        <span>
+          <a href="projects.html" style="text-decoration:none;margin-right:14px">Projects</a>
+          <a href="skills.html" style="text-decoration:none;margin-right:14px">Skills &amp; Tools</a>
+          <a href="how-i-work.html" style="text-decoration:none">How I Work</a>
+        </span>
         <a href="#hero" class="back-top">Back to top ↑</a>
       </div>
     </div>
   </footer>
 </div>
 </main>
+
+<div class="mobile-drawer" id="mobile-drawer" aria-hidden="true">
+  <div class="md-top">
+    <a class="sticky-brand ripple-target" href="https://tuhinmandal.vercel.app/" target="_blank" rel="noopener noreferrer">
+      <i class="sb-dot" aria-hidden="true"></i><b>Tuhin Mandal</b><span>Portfolio ↗</span>
+    </a>
+    <button type="button" class="md-close" id="md-close" aria-label="Close navigation menu">&times;</button>
+  </div>
+  <nav class="md-links" aria-label="Mobile menu">
+    <a href="index.html" class="is-active">Home <span>01</span></a>
+    <a href="projects.html">Projects <span>02</span></a>
+    <a href="skills.html">Skills &amp; Tools <span>03</span></a>
+    <a href="how-i-work.html">How I Work <span>04</span></a>
+    <a href="index.html#pricing">Pricing <span>05</span></a>
+    <a href="index.html#contact">Contact <span>06</span></a>
+  </nav>
+  <div class="md-foot">
+    <span>Independent Web, App &amp; AI Studio</span>
+    <span>Negotiable starting rates</span>
+  </div>
+</div>
 
 <button type="button" class="wa-fab ripple-target" id="wa-fab" aria-label="Chat with Tuhin on WhatsApp">
   <span class="wa-fab-pulse" aria-hidden="true"></span>

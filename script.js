@@ -271,10 +271,10 @@
             </span>
           </a>
           <nav class="links" aria-label="Main">
-            <a href="projects.html">Projects</a>
-            <a href="skills.html">Skills &amp; Tools</a>
-            <a href="how-i-work.html">How I Work</a>
+            <a href="#projects">Projects</a>
+            <a href="#skills">Skills &amp; Tools</a>
             <a href="#pricing">Pricing</a>
+            <a href="#how-i-work">How I Work</a>
             ${themeBtnHtml}
             ${menuBtnHtml}
             <a class="start ripple-target" href="#contact">Start a project</a>
@@ -773,13 +773,20 @@
   const stmt = $("#stmt"); if (stmt) items.push({ el: stmt, type: "stmt", w: words(stmt, false) });
   $$(".rise").forEach(el => items.push({ el, type: "rise", w: words(el, true) }));
   $$(".rv, .rv-s").forEach(el => items.push({ el, type: "rv" }));
+  $$(".proj-fan").forEach((el, i) => items.push({ el, type: "fan", d: i * 0.08 }));
+  $$(".skill-lane").forEach((el, i) => {
+    $$(".tool-pill", el).forEach((p, idx) => p.style.setProperty("--pi", idx));
+    items.push({ el, type: "lane", d: (i % 2) * 0.1 });
+  });
   stepLis.forEach((el, i) => items.push({ el, type: "st", i }));
   const quoteEl = $("#quote-main");
   if (quoteEl) items.push({ el: quoteEl, type: "quote", w: words(quoteEl, true) });
 
   const metricsBox = $("#metrics");
+  const hiwSection = $("#how-i-work");
+  const hiwSpineFill = $("#hiw-spine-fill");
   const docTop = el => { let t = 0; for (; el; el = el.offsetParent) t += el.offsetTop; return t; };
-  let metricsTop = 0;
+  let metricsTop = 0, hiwTop = 0, hiwH = 0;
 
   function cache() {
     items.forEach(o => { o.top = docTop(o.el); o.h = o.el.offsetHeight; });
@@ -788,6 +795,7 @@
       items.forEach(o => { if (o.type === "st") o.d = stepLis[o.i].offsetTop === row ? o.i * .16 : 0; });
     }
     metricsTop = metricsBox ? docTop(metricsBox) : 0;
+    if (hiwSection) { hiwTop = docTop(hiwSection); hiwH = hiwSection.offsetHeight; }
     if (reel) { reelTop = docTop(reel); reelH = reel.offsetHeight; }
     total = Math.max(1, document.documentElement.scrollHeight - innerHeight);
     if (filterBar) moveFilterInk($(".filter-btn.is-active", filterBar));
@@ -919,7 +927,14 @@
       for (const o of items) {
         const rel = o.top - sy;
         if (o.type === "rv") setQ(o.el, clamp((vh * .95 - rel) / (vh * .24)));
-        else if (o.type === "st") setQ(o.el, clamp((vh * .92 - rel) / (vh * .28) - o.d));
+        else if (o.type === "fan") {
+          const q = smooth(clamp((vh * .96 - rel) / (vh * .38) - o.d));
+          setQ(o.el, q);
+        } else if (o.type === "lane") {
+          const q = smooth(clamp((vh * .94 - rel) / (vh * .3) - o.d));
+          setQ(o.el, q);
+          if (q >= .32 && !o.el._lit) { o.el._lit = true; o.el.classList.add("is-lit"); }
+        } else if (o.type === "st") setQ(o.el, clamp((vh * .92 - rel) / (vh * .28) - o.d));
         else if (o.type === "rise") {
           const r = clamp((vh * .92 - rel) / (vh * .28)), n = o.w.length, d = Math.min(.1, .45 / n);
           o.w.forEach((w, j) => setQ(w, clamp((r - j * d) / (1 - d * (n - 1)))));
@@ -933,6 +948,10 @@
           const n = o.w.length, d = Math.min(.04, .38 / n);
           o.w.forEach((w, j) => setQ(w, clamp((r - j * d) / (1 - d * (n - 1)))));
         }
+      }
+      if (hiwSpineFill && hiwH > 0) {
+        const sp = clamp((sy + vh * 0.72 - hiwTop) / Math.max(260, hiwH * 0.48));
+        hiwSpineFill.style.setProperty("--sp", sp.toFixed(3));
       }
       if (reel) reelFx();
       if (thread) {
@@ -1015,7 +1034,10 @@
     }
     const pickBtn = e.target.closest("[data-pick-service]");
     if (pickBtn) {
-      selectServiceAndScroll(pickBtn.dataset.pickService, true);
+      if (form) {
+        e.preventDefault();
+        selectServiceAndScroll(pickBtn.dataset.pickService, true);
+      }
       return;
     }
     const waTrig = e.target.closest(".wa-trigger, [data-wa-msg]");

@@ -24,10 +24,10 @@
       <span>Portfolio ↗</span>
     </a>
     <div class="sticky-links">
-      <a href="projects.html">Projects</a>
-      <a href="skills.html">Skills &amp; Tools</a>
-      <a href="how-i-work.html">How I Work</a>
+      <a href="#projects">Projects</a>
+      <a href="#skills">Skills &amp; Tools</a>
       <a href="#pricing">Pricing</a>
+      <a href="#how-i-work">How I Work</a>
       <a href="#faq">FAQ</a>
     </div>
     <div class="sticky-actions">
@@ -142,53 +142,241 @@
     </div>
   </section>
 
-  <section class="explore-band" id="explore">
+  <section class="band projects-band" id="projects">
     <div class="wrap">
-      <div class="explore-head">
+      <div class="pricing-head">
         <div>
-          <span class="eyebrow rv">Go Deeper</span>
-          <h2 class="rise">Explore the studio in detail</h2>
+          <span class="eyebrow rv">Selected Live Work</span>
+          <h2 class="rise pricing-title">Live projects you can test right here.</h2>
         </div>
-        <p class="muted rv" style="margin:0;max-width:40ch">Inspect live deployed work, the exact tools I rely on, and how we collaborate day to day.</p>
+        <div class="pricing-meta rv">
+          <p class="muted">Real deployed web apps running live inside each frame—switch between desktop &amp; mobile widths, expand full-screen, or <a href="projects.html" style="font-weight:600;text-underline-offset:4px">open the standalone Projects page &rarr;</a></p>
+          <div class="view-switch" role="group" aria-label="Layout view">
+            <button type="button" class="view-btn is-active" data-view="grid">Grid View</button>
+            <button type="button" class="view-btn" data-view="list">Detailed View</button>
+          </div>
+        </div>
       </div>
-      <div class="explore-grid">
-        <a class="explore-card rv ripple-target" href="projects.html">
-          <div>
-            <small>01 · Live Work</small>
-            <h3>Projects</h3>
-            <p>Browse live Vercel deployments including Locubby, ChitthiSaathi, and Weft with inline preview toggles.</p>
+
+      <div class="proj-grid" id="proj-grid">
+        <article class="proj-card proj-fan" data-fan="-1">
+          <div class="proj-visual">
+            <div class="proj-chrome">
+              <div class="proj-dots" aria-hidden="true"><i></i><i></i><i></i></div>
+              <a class="proj-url" href="https://locubby.vercel.app/" target="_blank" rel="noopener noreferrer">locubby.vercel.app</a>
+              <div class="proj-tools">
+                <button type="button" class="proj-tool-btn proj-mode-btn" title="Switch Desktop / Mobile preview">Mobile</button>
+                <button type="button" class="proj-tool-btn proj-reload-btn" aria-label="Reload preview" title="Reload live preview">&#x21bb;</button>
+                <span class="proj-live"><i aria-hidden="true"></i>Live</span>
+              </div>
+            </div>
+            <div class="proj-stage" style="--pbg:#1b328a;--pink:#f6f2e9">
+              <div class="proj-skeleton" aria-hidden="true">
+                <b>Locubby</b>
+                <span>Loading live preview...</span>
+              </div>
+              <iframe class="proj-iframe" src="https://locubby.vercel.app/" title="Locubby live website preview" loading="eager"></iframe>
+            </div>
           </div>
-          <span class="explore-go">Open Projects <span>&rarr;</span></span>
-        </a>
-        <a class="explore-card rv ripple-target" href="skills.html">
-          <div>
-            <small>02 · Capabilities</small>
-            <h3>Skills &amp; Tools</h3>
-            <p>Practical engineering, AI prototyping, and design tools explained by what they deliver for your business.</p>
+          <div class="proj-body">
+            <div>
+              <div class="proj-meta">
+                <span class="proj-num">01</span>
+                <span class="proj-tag">Deployed on Vercel</span>
+              </div>
+              <h3>Locubby</h3>
+              <p>A live web application focused on clean navigation, responsive mobile usability, and fast page transitions.</p>
+            </div>
+            <div class="proj-acts">
+              <a class="btn ripple-target" href="https://locubby.vercel.app/" target="_blank" rel="noopener noreferrer">Open Live &nearr;</a>
+              <button type="button" class="btn ghost proj-expand-btn ripple-target" data-url="https://locubby.vercel.app/" data-title="Locubby">Expand</button>
+              <a class="btn ghost ripple-target" href="#contact" data-pick-service="Small app development (₹4,999)">Build similar</a>
+            </div>
           </div>
-          <span class="explore-go">Explore Skills &amp; Tools <span>&rarr;</span></span>
-        </a>
-        <a class="explore-card rv ripple-target" href="how-i-work.html">
-          <div>
-            <small>03 · Collaboration</small>
-            <h3>How I Work</h3>
-            <p>Clear checkpoints, honest timelines, flexible scope, and an interactive readiness checklist before we start.</p>
+        </article>
+
+        <article class="proj-card proj-fan" data-fan="0">
+          <div class="proj-visual">
+            <div class="proj-chrome">
+              <div class="proj-dots" aria-hidden="true"><i></i><i></i><i></i></div>
+              <a class="proj-url" href="https://chitthisaathi.vercel.app/" target="_blank" rel="noopener noreferrer">chitthisaathi.vercel.app</a>
+              <div class="proj-tools">
+                <button type="button" class="proj-tool-btn proj-mode-btn" title="Switch Desktop / Mobile preview">Mobile</button>
+                <button type="button" class="proj-tool-btn proj-reload-btn" aria-label="Reload preview" title="Reload live preview">&#x21bb;</button>
+                <span class="proj-live"><i aria-hidden="true"></i>Live</span>
+              </div>
+            </div>
+            <div class="proj-stage" style="--pbg:#16423c;--pink:#e8f5f1">
+              <div class="proj-skeleton" aria-hidden="true">
+                <b>ChitthiSaathi</b>
+                <span>Loading live preview...</span>
+              </div>
+              <iframe class="proj-iframe" src="https://chitthisaathi.vercel.app/" title="ChitthiSaathi live website preview" loading="eager"></iframe>
+            </div>
           </div>
-          <span class="explore-go">See How I Work <span>&rarr;</span></span>
-        </a>
+          <div class="proj-body">
+            <div>
+              <div class="proj-meta">
+                <span class="proj-num">02</span>
+                <span class="proj-tag">Deployed on Vercel</span>
+              </div>
+              <h3>ChitthiSaathi</h3>
+              <p>A practical web utility built to keep writing, messaging, or document workflows simple and approachable.</p>
+            </div>
+            <div class="proj-acts">
+              <a class="btn ripple-target" href="https://chitthisaathi.vercel.app/" target="_blank" rel="noopener noreferrer">Open Live &nearr;</a>
+              <button type="button" class="btn ghost proj-expand-btn ripple-target" data-url="https://chitthisaathi.vercel.app/" data-title="ChitthiSaathi">Expand</button>
+              <a class="btn ghost ripple-target" href="#contact" data-pick-service="Business website (₹4,999)">Build similar</a>
+            </div>
+          </div>
+        </article>
+
+        <article class="proj-card proj-fan" data-fan="1">
+          <div class="proj-visual">
+            <div class="proj-chrome">
+              <div class="proj-dots" aria-hidden="true"><i></i><i></i><i></i></div>
+              <a class="proj-url" href="https://weft-tau-lime.vercel.app/" target="_blank" rel="noopener noreferrer">weft-tau-lime.vercel.app</a>
+              <div class="proj-tools">
+                <button type="button" class="proj-tool-btn proj-mode-btn" title="Switch Desktop / Mobile preview">Mobile</button>
+                <button type="button" class="proj-tool-btn proj-reload-btn" aria-label="Reload preview" title="Reload live preview">&#x21bb;</button>
+                <span class="proj-live"><i aria-hidden="true"></i>Live</span>
+              </div>
+            </div>
+            <div class="proj-stage" style="--pbg:#c84b28;--pink:#fbf5ee">
+              <div class="proj-skeleton" aria-hidden="true">
+                <b>Weft</b>
+                <span>Loading live preview...</span>
+              </div>
+              <iframe class="proj-iframe" src="https://weft-tau-lime.vercel.app/" title="Weft live website preview" loading="eager"></iframe>
+            </div>
+          </div>
+          <div class="proj-body">
+            <div>
+              <div class="proj-meta">
+                <span class="proj-num">03</span>
+                <span class="proj-tag">Deployed on Vercel</span>
+              </div>
+              <h3>Weft</h3>
+              <p>A sharp, modern web build exploring structured layouts, crisp visual hierarchy, and smooth client responsiveness.</p>
+            </div>
+            <div class="proj-acts">
+              <a class="btn ripple-target" href="https://weft-tau-lime.vercel.app/" target="_blank" rel="noopener noreferrer">Open Live &nearr;</a>
+              <button type="button" class="proj-expand-btn ripple-target" data-url="https://weft-tau-lime.vercel.app/" data-title="Weft">Expand</button>
+              <a class="btn ghost ripple-target" href="#contact" data-pick-service="Landing page (₹2,999)">Build similar</a>
+            </div>
+          </div>
+        </article>
       </div>
     </div>
   </section>
 
-  <section class="band process-band" id="process">
+  <section class="band skills-band" id="skills">
+    <div class="wrap">
+      <div class="pricing-head">
+        <div>
+          <span class="eyebrow rv">Skills &amp; Tools</span>
+          <h2 class="rise pricing-title">Tools chosen for reliability, not buzzwords.</h2>
+        </div>
+        <div class="pricing-meta rv">
+          <p class="muted">No arbitrary percentage bars—tap any tool pill below to see how it directly improves speed, clarity, or cost for your project. <a href="skills.html" style="font-weight:600;text-underline-offset:4px">Full page &rarr;</a></p>
+        </div>
+      </div>
+
+      <div class="filter-bar rv" role="tablist" aria-label="Filter skills by area">
+        <div class="filter-ink" id="skills-filter-ink" aria-hidden="true"></div>
+        <button type="button" class="filter-btn skills-filter-btn is-active" data-scat="all" role="tab" aria-selected="true">All Areas <small>4</small></button>
+        <button type="button" class="filter-btn skills-filter-btn" data-scat="frontend" role="tab" aria-selected="false">Web &amp; UI</button>
+        <button type="button" class="filter-btn skills-filter-btn" data-scat="apps" role="tab" aria-selected="false">Apps &amp; Hosting</button>
+        <button type="button" class="filter-btn skills-filter-btn" data-scat="ai" role="tab" aria-selected="false">AI Automation</button>
+        <button type="button" class="filter-btn skills-filter-btn" data-scat="design" role="tab" aria-selected="false">Design &amp; Docs</button>
+      </div>
+
+      <div class="tool-spotlight rv" aria-live="polite">
+        <div class="ts-left">
+          <span class="ts-pill" id="ts-pill">Click any tool</span>
+          <p class="ts-text" id="ts-text">Tap any skill or tool pill below to see how it directly benefits your project.</p>
+        </div>
+      </div>
+
+      <div class="skills-grid" id="skills-grid">
+        <article class="skill-card skill-lane" data-lane="left" data-scat="frontend">
+          <div class="skill-head">
+            <h3>Websites &amp; Interactive UI</h3>
+            <span>01</span>
+          </div>
+          <p>Clean markup, responsive layouts, and smooth scroll or click interactions that load fast even on budget mobile connections.</p>
+          <div class="tool-cloud">
+            <button type="button" class="tool-pill is-selected" data-tip="Semantic HTML5 gives your business website clean structure for search engines and accessibility.">HTML5</button>
+            <button type="button" class="tool-pill" data-tip="Modern CSS Grid, Flexbox, and custom properties keep layouts crisp across phones, tablets, and desktops.">CSS3 &amp; Grid</button>
+            <button type="button" class="tool-pill" data-tip="Lightweight vanilla JavaScript powers smooth animations and forms without slow, bloated scripts.">JavaScript (ES6+)</button>
+            <button type="button" class="tool-pill" data-tip="React and Next.js are used when a project needs dynamic dashboards, multi-step tools, or app-like routing.">React / Next.js</button>
+            <button type="button" class="tool-pill" data-tip="Tailwind CSS speeds up consistent component styling on larger web app builds.">Tailwind CSS</button>
+            <button type="button" class="tool-pill" data-tip="Purposeful scroll reveals and hover feedback make pages feel alive without hurting speed.">Motion &amp; Canvas</button>
+          </div>
+          <p class="skill-outcome"><strong>Best fit:</strong> Landing pages (₹2,999), Business websites (₹4,999), and ongoing care.</p>
+        </article>
+
+        <article class="skill-card skill-lane" data-lane="right" data-scat="apps">
+          <div class="skill-head">
+            <h3>Small Apps, Data &amp; Deployment</h3>
+            <span>02</span>
+          </div>
+          <p>Practical tools, booking flows, and lightweight backends deployed reliably without forcing you into expensive server bills.</p>
+          <div class="tool-cloud">
+            <button type="button" class="tool-pill" data-tip="Node.js handles API integrations, webhooks, and lightweight custom backend endpoints.">Node.js</button>
+            <button type="button" class="tool-pill" data-tip="Supabase provides authentication, Postgres storage, and clean dashboards for small apps.">Supabase / SQL</button>
+            <button type="button" class="tool-pill" data-tip="REST APIs connect your forms, sheets, WhatsApp routing, and external tools cleanly.">REST APIs</button>
+            <button type="button" class="tool-pill" data-tip="Vercel deploys fast previews on every update so you can review work live from your phone.">Vercel</button>
+            <button type="button" class="tool-pill" data-tip="Git & GitHub keep every change versioned, clean, and easy to hand over to your team.">Git &amp; GitHub</button>
+          </div>
+          <p class="skill-outcome"><strong>Best fit:</strong> Small app development (₹4,999) and reliable website hosting &amp; maintenance.</p>
+        </article>
+
+        <article class="skill-card skill-lane" data-lane="left" data-scat="ai">
+          <div class="skill-head">
+            <h3>AI Chatbots &amp; Practical Automation</h3>
+            <span>03</span>
+          </div>
+          <p>Focused AI chatbot prototypes grounded in your real FAQs and documents—built to answer questions and route leads, not hallucinate.</p>
+          <div class="tool-cloud">
+            <button type="button" class="tool-pill" data-tip="Structured system prompts keep your chatbot polite, on-topic, and honest about what it knows.">Prompt Engineering</button>
+            <button type="button" class="tool-pill" data-tip="Grounding responses in your services, pricing, and FAQs prevents off-script answers.">FAQ / Doc Grounding</button>
+            <button type="button" class="tool-pill" data-tip="Lightweight embeddable chat UIs plug cleanly into your existing landing page or business site.">Chat Widget UI</button>
+            <button type="button" class="tool-pill" data-tip="Automatic handoff passes warm inquiries straight to your WhatsApp or inbox.">Lead Handoff</button>
+          </div>
+          <p class="skill-outcome"><strong>Best fit:</strong> AI chatbot prototypes (₹3,999) for clinics, startups, and service businesses.</p>
+        </article>
+
+        <article class="skill-card skill-lane" data-lane="right" data-scat="design">
+          <div class="skill-head">
+            <h3>Design Assets &amp; Technical Writing</h3>
+            <span>04</span>
+          </div>
+          <p>Clear visual communication and crisp documentation so your pitches, social feeds, and technical manuals look cohesive.</p>
+          <div class="tool-cloud">
+            <button type="button" class="tool-pill" data-tip="Figma helps plan screen flows and layouts visually before any code is written.">Figma UI</button>
+            <button type="button" class="tool-pill" data-tip="Clean PowerPoint and slide decks structured so clients or investors grasp your point in seconds.">Pitch Decks / PPT</button>
+            <button type="button" class="tool-pill" data-tip="Consistent 10-post social packs built around your brand colours, fonts, and offer.">Social Creative Packs</button>
+            <button type="button" class="tool-pill" data-tip="Readable Markdown, API guides, and SOPs that save your team hours of repeated explanations.">Technical Docs</button>
+          </div>
+          <p class="skill-outcome"><strong>Best fit:</strong> PPT design (₹799), 10 social designs (₹999), and Technical documentation (₹999).</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section class="band process-band" id="how-i-work">
     <div class="wrap">
       <div class="process-head">
         <div>
-          <span class="eyebrow eyebrow-inv rv">How It Works</span>
-          <h2 class="rise">How a project runs</h2>
+          <span class="eyebrow eyebrow-inv rv">How I Work</span>
+          <h2 class="rise">Simple steps, honest updates, zero guesswork.</h2>
         </div>
-        <p class="process-sub rv">Click any stage to inspect what happens, what you receive, and how we keep revisions effortless.</p>
+        <p class="process-sub rv">Watch each stage unlock as you scroll, or click any stage to inspect deliverables and check your readiness below. <a href="how-i-work.html" style="color:var(--inv-accent);font-weight:600;text-underline-offset:4px">Full page &rarr;</a></p>
       </div>
+
+      <div class="hiw-spine" aria-hidden="true"><div class="hiw-spine-fill" id="hiw-spine-fill"></div></div>
+
       <ol class="steps" id="steps">
         <li class="st is-active" data-step="0" tabindex="0">
           <span class="num" aria-hidden="true"><b>01</b></span>
@@ -215,9 +403,53 @@
           <span class="step-tag">Full ownership</span>
         </li>
       </ol>
+
       <div class="step-detail rv" id="step-detail" aria-live="polite">
         <span class="sd-badge">Stage 01</span>
         <p id="sd-text">No long forms or agency jargon—just a focused 15-minute chat on WhatsApp or email to align on what will actually move the needle for you.</p>
+      </div>
+
+      <div class="avoid-grid">
+        <div class="avoid-card rv">
+          <span>01 · Direct access</span>
+          <h3>You talk to the builder</h3>
+          <p>No account managers translating your feedback. Every message goes straight to the person designing and writing the code.</p>
+        </div>
+        <div class="avoid-card rv">
+          <span>02 · Plain language</span>
+          <h3>No bloated tech or jargon</h3>
+          <p>Clean, fast builds without heavy drag-and-drop templates or unnecessary complexity you don't need to pay for.</p>
+        </div>
+        <div class="avoid-card rv">
+          <span>03 · Zero lock-in</span>
+          <h3>Full ownership at handover</h3>
+          <p>You keep your source code, editable decks, social creatives, and accounts—with optional ₹999/mo care if desired.</p>
+        </div>
+      </div>
+
+      <div class="readiness-box readiness-inv rv-s" id="readiness-box">
+        <div>
+          <span class="eyebrow eyebrow-inv">Quick Check</span>
+          <h3 class="readiness-title">Are you ready to start?</h3>
+          <p style="margin:0;color:var(--inv-muted);max-width:46ch">You don't need a 20-page brief. Tick whichever of these you already have in mind:</p>
+          <div class="r-list">
+            <label class="r-check"><input type="checkbox" checked><span>I know the main service I need (website, app, bot, or design)</span></label>
+            <label class="r-check"><input type="checkbox"><span>I have a rough idea of what I want visitors to do</span></label>
+            <label class="r-check"><input type="checkbox"><span>I have a budget range or deadline in mind</span></label>
+            <label class="r-check"><input type="checkbox"><span>I can share 1–2 examples or notes about my business</span></label>
+          </div>
+        </div>
+        <div class="r-meter">
+          <div class="r-ring-wrap">
+            <svg width="110" height="110" viewBox="0 0 110 110" aria-hidden="true">
+              <circle class="r-ring-bg" cx="55" cy="55" r="44"/>
+              <circle class="r-ring-fg" id="r-ring-fg" cx="55" cy="55" r="44"/>
+            </svg>
+            <span class="r-pct" id="r-pct">25%</span>
+          </div>
+          <p class="r-msg" id="r-msg">Great start! We can shape the rest together during our initial chat.</p>
+          <a class="btn ripple-target" href="#contact">Send a quick brief &rarr;</a>
+        </div>
       </div>
     </div>
   </section>
@@ -366,6 +598,19 @@
 </div>
 </main>
 
+<div class="proj-modal" id="proj-modal" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="pm-title">
+  <div class="pm-shell">
+    <div class="pm-bar">
+      <div class="pm-left">
+        <strong id="pm-title">Project Preview</strong>
+        <a id="pm-url" href="#" target="_blank" rel="noopener noreferrer">Open in new tab &nearr;</a>
+      </div>
+      <button type="button" class="pm-close" id="pm-close" aria-label="Close expanded preview">&times;</button>
+    </div>
+    <iframe class="pm-frame" id="pm-frame" title="Expanded project preview"></iframe>
+  </div>
+</div>
+
 <div class="mobile-drawer" id="mobile-drawer" aria-hidden="true">
   <div class="md-top">
     <a class="sticky-brand ripple-target" href="https://tuhinmandal.vercel.app/" target="_blank" rel="noopener noreferrer">
@@ -374,12 +619,12 @@
     <button type="button" class="md-close" id="md-close" aria-label="Close navigation menu">&times;</button>
   </div>
   <nav class="md-links" aria-label="Mobile menu">
-    <a href="index.html" class="is-active">Home <span>01</span></a>
-    <a href="projects.html">Projects <span>02</span></a>
-    <a href="skills.html">Skills &amp; Tools <span>03</span></a>
-    <a href="how-i-work.html">How I Work <span>04</span></a>
-    <a href="index.html#pricing">Pricing <span>05</span></a>
-    <a href="index.html#contact">Contact <span>06</span></a>
+    <a href="#hero" class="is-active">Home <span>01</span></a>
+    <a href="#projects">Projects <span>02</span></a>
+    <a href="#skills">Skills &amp; Tools <span>03</span></a>
+    <a href="#pricing">Pricing <span>04</span></a>
+    <a href="#how-i-work">How I Work <span>05</span></a>
+    <a href="#contact">Contact <span>06</span></a>
   </nav>
   <div class="md-foot">
     <span>Independent Web, App &amp; AI Studio</span>

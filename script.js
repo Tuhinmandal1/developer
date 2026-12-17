@@ -234,7 +234,20 @@
     <div class="scene${i === 0 ? " is-cur" : ""}" data-i="${i}" style="${vars(s)}">
       <div class="rope"><div class="cord"><div class="bob">${s.bob}</div></div></div>
       <header class="top">
-        <a class="brand" href="#hero"><b>Tuhin Mandal</b><span>Web, App &amp; AI Solutions</span></a>
+        <a class="brand ripple-target" href="https://tuhinmandal.vercel.app/" target="_blank" rel="noopener noreferrer" aria-label="Tuhin Mandal — Web, App & AI Solutions. Click to open full portfolio website.">
+          <span class="brand-sheen" aria-hidden="true"></span>
+          <span class="brand-avatar" aria-hidden="true">TM</span>
+          <span class="brand-copy">
+            <span class="brand-row">
+              <b>Tuhin Mandal</b>
+              <span class="brand-pill"><i class="brand-dot"></i><em>Portfolio</em><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7M7 7h10v10"/></svg></span>
+            </span>
+            <span class="brand-sub">
+              <span class="bs-def">Web, App &amp; AI Solutions</span>
+              <span class="bs-hov">Open full portfolio &amp; live work &rarr;</span>
+            </span>
+          </span>
+        </a>
         <nav class="links" aria-label="Main">
           <a href="#about">About</a>
           <a href="#services">Services</a>

@@ -550,31 +550,84 @@
   };
 
   /* ---------- subpage interactive modules (Projects / Skills / How I Work) ---------- */
-  // 1. Projects page: Grid/List switcher + hover spotlight + live iframe preview toggle
+  // 1. Projects page: live scaled real website previews + Desktop/Mobile toggle + reload + expand modal
   const projGrid = $("#proj-grid");
   if (projGrid) {
+    const stages = $$(".proj-stage", projGrid);
+    const scaleStages = () => {
+      stages.forEach(st => {
+        const w = st.clientWidth, h = st.clientHeight;
+        if (w > 0 && h > 0) {
+          st.style.setProperty("--pscale", (w / 1280).toFixed(4));
+          st.style.setProperty("--pmscale", ((h - 20) / 780).toFixed(4));
+        }
+      });
+    };
+    if ("ResizeObserver" in window) {
+      const ro = new ResizeObserver(scaleStages);
+      stages.forEach(st => ro.observe(st));
+    }
+    addEventListener("resize", scaleStages);
+    scaleStages();
+
     $$(".proj-card", projGrid).forEach(card => {
       card.addEventListener("pointermove", e => {
         const r = card.getBoundingClientRect();
         card.style.setProperty("--mx", (e.clientX - r.left) + "px");
         card.style.setProperty("--my", (e.clientY - r.top) + "px");
       });
-      const prevBtn = $(".proj-preview-btn", card);
       const stage = $(".proj-stage", card);
       const iframe = $(".proj-iframe", card);
-      if (prevBtn && stage && iframe) {
-        prevBtn.addEventListener("click", () => {
-          const active = stage.classList.toggle("has-frame");
-          if (active && !iframe.src) iframe.src = prevBtn.dataset.previewUrl;
-          prevBtn.textContent = active ? "Hide Live Preview" : "Live Preview";
-        });
+      const modeBtn = $(".proj-mode-btn", card);
+      const reloadBtn = $(".proj-reload-btn", card);
+
+      if (iframe && stage) {
+        iframe.addEventListener("load", () => stage.classList.add("is-ready"));
+        setTimeout(() => stage.classList.add("is-ready"), 4500);
       }
+      modeBtn?.addEventListener("click", () => {
+        const mob = stage.classList.toggle("is-mobile");
+        modeBtn.classList.toggle("is-on", mob);
+        modeBtn.textContent = mob ? "Desktop" : "Mobile";
+        scaleStages();
+      });
+      reloadBtn?.addEventListener("click", () => {
+        if (!iframe) return;
+        stage.classList.remove("is-ready");
+        const u = iframe.src;
+        iframe.src = "";
+        setTimeout(() => { iframe.src = u; }, 40);
+      });
     });
+
+    const pModal = $("#proj-modal"), pmTitle = $("#pm-title"), pmUrl = $("#pm-url"), pmFrame = $("#pm-frame"), pmClose = $("#pm-close");
+    const closeProjModal = () => {
+      if (!pModal) return;
+      pModal.classList.remove("is-open");
+      pModal.setAttribute("aria-hidden", "true");
+      document.body.style.overflow = "";
+      if (pmFrame) pmFrame.src = "";
+    };
+    $$(".proj-expand-btn", projGrid).forEach(btn => {
+      btn.addEventListener("click", () => {
+        if (!pModal) return;
+        pmTitle.textContent = btn.dataset.title || "Live Preview";
+        pmUrl.href = btn.dataset.url;
+        pmFrame.src = btn.dataset.url;
+        pModal.classList.add("is-open");
+        pModal.setAttribute("aria-hidden", "false");
+        document.body.style.overflow = "hidden";
+      });
+    });
+    pmClose?.addEventListener("click", closeProjModal);
+    pModal?.addEventListener("click", e => { if (e.target === pModal) closeProjModal(); });
+    document.addEventListener("keydown", e => { if (e.key === "Escape" && pModal?.classList.contains("is-open")) closeProjModal(); });
+
     $$(".view-btn").forEach(btn => {
       btn.addEventListener("click", () => {
         $$(".view-btn").forEach(b => b.classList.toggle("is-active", b === btn));
         projGrid.classList.toggle("is-list", btn.dataset.view === "list");
-        setTimeout(cache, 80);
+        setTimeout(() => { scaleStages(); cache(); }, 90);
       });
     });
   }

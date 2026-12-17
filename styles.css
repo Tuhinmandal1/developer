@@ -513,7 +513,7 @@ footer{border-top:1px solid var(--line);padding-top:clamp(54px,7vw,96px);padding
 .pm-close{width:36px;height:36px;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--fg);font-size:20px;line-height:1;display:grid;place-items:center;cursor:pointer}
 .pm-frame{flex:1;width:100%;border:0;background:#fff}
 
-.proj-body{padding:22px 24px 24px;display:flex;flex-direction:column;justify-content:space-between;gap:16px}
+.proj-body{flex:1;padding:22px 24px 24px;display:flex;flex-direction:column;justify-content:space-between;gap:16px}
 .proj-meta{display:flex;align-items:center;justify-content:space-between;gap:10px}
 .proj-num{font:700 12px/1 var(--f-ai);color:var(--accent)}
 .proj-tag{font:600 11.5px/1 var(--f-ai);padding:4px 9px;border-radius:99px;background:var(--surface);color:var(--fg)}

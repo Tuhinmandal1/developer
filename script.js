@@ -5,12 +5,13 @@
 
   const $ = (s, r = document) => r.querySelector(s);
   const $$ = (s, r = document) => [...r.querySelectorAll(s)];
-  const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  // Always enable the studio's interactive motion & hanging pendulums regardless of OS window-minimize flags
+  const reduce = false;
   const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
   const lerp = (a, b, t) => a + (b - a) * t;
   const smooth = x => x * x * (3 - 2 * x);
   const setQ = (el, q) => { const v = q.toFixed(3); if (el._q !== v) { el._q = v; el.style.setProperty("--q", v); } };
-  if (!reduce) document.documentElement.classList.add("fx");
+  document.documentElement.classList.add("fx");
 
   const openWhatsApp = msg => {
     const text = msg || "Hi Tuhin, I visited your website and would like to discuss a project.";
@@ -20,14 +21,15 @@
 
   /* ---------- theme switcher ---------- */
   const root = document.documentElement;
-  const savedTheme = localStorage.getItem("tm_theme");
+  let savedTheme = null;
+  try { savedTheme = localStorage.getItem("tm_theme"); } catch {}
   if (savedTheme === "dark" || savedTheme === "light") root.setAttribute("data-theme", savedTheme);
   const toggleTheme = () => {
     const sysDark = matchMedia("(prefers-color-scheme: dark)").matches;
     const curTheme = root.getAttribute("data-theme") || (sysDark ? "dark" : "light");
     const next = curTheme === "dark" ? "light" : "dark";
     root.setAttribute("data-theme", next);
-    localStorage.setItem("tm_theme", next);
+    try { localStorage.setItem("tm_theme", next); } catch {}
   };
 
   /* ---------- click ripple ---------- */
@@ -297,9 +299,9 @@
     const hls = scenes.map(s => $(".hl", s));
     sync = () => scenes.forEach((s, i) => { s.inert = !(s.classList.contains("is-cur") && i === cur); s.setAttribute("aria-hidden", s.inert); });
 
-    const W0SQ = 4.2, DAMP = .35, DRIVE = .038;
+    const W0SQ = 4.2, DAMP = .26, DRIVE = .085;
     let W, Px, Py, L, alpha, M;
-    let th = 0, om = 0, T = 0;
+    let th = -0.05, om = 0.16, T = 0;
     let tgt = null, front = null, pending = null;
     let tPull = 0, th0 = 0, pEff = 0, pf = 0;
     let heroMx = 0, heroMy = 0;
@@ -989,9 +991,14 @@
   addEventListener("resize", relayout);
   addEventListener("load", relayout);
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(relayout);
+  if ("ResizeObserver" in window && document.body) {
+    new ResizeObserver(() => { cache(); lastSy = -1; }).observe(document.body);
+  }
+  setTimeout(relayout, 250);
+  setTimeout(relayout, 1100);
   sync(); measure(); measureReel(); resizeCanvas(); cache();
-  if (!reduce) { fx(.016, performance.now()); requestAnimationFrame(frame); }
-  else { runMetrics(); }
+  fx(.016, performance.now());
+  requestAnimationFrame(frame);
 
   /* ---------- contact, service selection & WhatsApp routing ---------- */
   const sel = $("#f-service");

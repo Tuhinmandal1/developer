@@ -104,7 +104,7 @@ a{color:inherit}
 .scene.is-cur{visibility:visible;z-index:1}
 .scene.is-front{visibility:visible;z-index:2}
 .rope{position:absolute;inset:0;z-index:1;pointer-events:none}
-.cord{position:absolute;width:2px;margin-left:-1px;background:var(--cord);transform-origin:50% 0}
+.cord{position:absolute;width:2px;margin-left:-1px;background:var(--cord);transform-origin:50% 0;will-change:transform}
 .bob{position:absolute;top:100%;left:50%;transform:translateX(-50%);line-height:0}
 .bob svg{display:block;filter:drop-shadow(16px 24px 14px rgba(0,0,0,.3))}
 
@@ -656,13 +656,4 @@ footer{border-top:1px solid var(--line);padding-top:clamp(54px,7vw,96px);padding
   .wa-fab{width:54px;height:54px;padding:0;right:16px;bottom:16px}
   .wa-fab:hover{padding:0;gap:0}
   .wa-fab:hover .wa-fab-tip{max-width:0;opacity:0}
-}
-@media (prefers-reduced-motion:reduce){
-  html{scroll-behavior:auto}
-  .cta,.p-card,.who-card,.wa-fab,.sticky-nav,.faq-a,.filter-ink,.proj-card,.skill-card,.explore-card,.hiw-tab,.mobile-drawer{transition:none}
-  .wa-fab-pulse,.pulse-dot,.p-card.is-entering,.brand-sheen,.brand-dot,.sb-dot,.skill-card.is-entering,.hiw-panel.is-anim{animation:none}
-  .hero{position:relative}
-  .reel{height:auto}.stick{position:static;height:auto;overflow:visible}
-  .rscene{position:relative;inset:auto;min-height:85svh}.rscene .rope{display:none}
-  .thread,.bg-canvas{display:none}
 }

@@ -307,7 +307,8 @@
     let heroMx = 0, heroMy = 0;
 
     measure = () => {
-      W = hero.offsetWidth; H = hero.offsetHeight; Px = W / 2; Py = -1.3 * H; L = (1.3 + (W < 640 ? .56 : .7)) * H;
+      W = hero.offsetWidth; H = hero.offsetHeight; Px = W / 2; Py = -1.3 * H;
+      L = (1.3 + (W < 640 ? .50 : W < 1024 ? .62 : .70)) * H;
       alpha = Math.asin(Math.min(.6, Math.max(.06, .6 * W / L)));
       M = H / 2 * TAU + 30;
       cords.forEach(c => { c.style.left = Px + "px"; c.style.top = Py + "px"; c.style.height = L + "px"; });
@@ -397,10 +398,13 @@
       </div>`).join("")}</div>`;
     const stick = $(".stick", reel), rs = $$(".rscene", reel);
     const rcords = rs.map(s => $(".cord", s)), rins = rs.map(s => $(".rin", s));
-    const OFF = 70;
+    let OFF = 70;
     let RW, RH, RPx, RPy, RL, RM, ra = -1;
     measureReel = () => {
-      RW = stick.clientWidth; RH = stick.clientHeight; RPx = RW / 2; RPy = -1.3 * RH; RL = 1.9 * RH; RM = OFF + RH * TAU + 140;
+      RW = stick.clientWidth; RH = stick.clientHeight; RPx = RW / 2; RPy = -1.3 * RH;
+      OFF = RW < 640 ? 38 : 70;
+      RL = (RW < 640 ? 1.72 : 1.9) * RH;
+      RM = OFF + RH * TAU + 140;
       rcords.forEach(c => { if (c) { c.style.left = RPx + "px"; c.style.top = RPy + "px"; c.style.height = RL + "px"; } });
     };
     reelFx = () => {
@@ -801,6 +805,12 @@
     if (reel) { reelTop = docTop(reel); reelH = reel.offsetHeight; }
     total = Math.max(1, document.documentElement.scrollHeight - innerHeight);
     if (filterBar) moveFilterInk($(".filter-btn.is-active", filterBar));
+    const sActive = $(".skills-filter-btn.is-active");
+    if (sActive && $("#skills-filter-ink")) {
+      const sInk = $("#skills-filter-ink");
+      sInk.style.width = sActive.offsetWidth + "px";
+      sInk.style.transform = `translateX(${sActive.offsetLeft - 5}px)`;
+    }
   }
 
   /* ---------- interactive background canvas (sheet topographic flow + grid) ---------- */
